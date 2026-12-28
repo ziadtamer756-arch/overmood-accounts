@@ -1,18 +1,33 @@
 {
   "name": "Overmood — نظام الحسابات",
   "short_name": "Overmood",
-  "description": "نظام حسابات كافيه Overmood: مبيعة، مشتريات، مدفوعات، رواتب، مخزون، عملاء وحجوزات",
+  "description": "نظام حسابات كافيه Overmood: أوردرات، يوميات، جرد، مديونيات، مشتريات، مخزون",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0f0d0b",
   "theme_color": "#2f6fd0",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
