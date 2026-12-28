@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Overmood">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Overmood — نظام الحسابات</title>
+<style>
+:root{
+  --bg:#0f0d0b; --bg2:#171310; --card:#1e1915; --card2:#262019; --line:#332a22;
+  --txt:#f5efe7; --muted:#a99a8b; --accent:#e0a35c; --accent2:#c8792f;
+  --green:#4fbf87; --red:#e4675c; --blue:#6aa8e8;
+  --r:16px; --shadow:0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+  font-size:15px;line-height:1.5}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+h1,h2,h3,h4{margin:0;font-weight:700}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+
+/* ---------- shell ---------- */
+#app{display:block}
+#side{display:none}
+header.top{position:sticky;top:0;z-index:20;background:rgba(15,13,11,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:10px 14px}
+header.top .t{font-weight:800;letter-spacing:.5px;font-size:17px}
+header.top .u{font-size:12px;color:var(--muted)}
+main{padding:14px 0 104px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(20,16,13,.97);
+  border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;min-width:64px;padding:6px 8px;border-radius:12px;color:var(--muted);font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button .ic{font-size:18px;line-height:1}
+nav.tabs button.on{color:var(--accent);background:#241c15}
+
+/* section switcher */
+.secbar{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 0;scrollbar-width:none}
+.secbar::-webkit-scrollbar{display:none}
+.secbar button{flex:1 0 auto;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+  color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap;text-align:center}
+.secbar button.on{background:linear-gradient(180deg,#e8b06a,#c8792f);color:#1b1208;border-color:transparent}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin-bottom:10px}
+.card.pad0{padding:0;overflow:hidden}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:19px;font-weight:800;margin-top:4px}
+.v.green{color:var(--green)} .v.red{color:var(--red)} .v.amber{color:var(--accent)}
+.hero{background:linear-gradient(160deg,#2b2119,#1a1512);border:1px solid #3a2e23}
+.hero .v{font-size:30px}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .ic{width:34px;height:34px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 34px}
+.item .nm{font-weight:600;font-size:14px}
+.item .mt{font-size:11.5px;color:var(--muted)}
+.item .amt{font-weight:700;white-space:nowrap}
+.item .amt.in{color:var(--green)} .item .amt.out{color:#e9a08f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;
+  background:linear-gradient(180deg,#e8b06a,#c8792f);color:#1b1208;font-weight:800;border:0;width:100%}
+.btn:active{filter:brightness(.94)}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+.btn.danger{background:#3a1f1c;color:#f0a49b;border:1px solid #5a2c26}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto;border-radius:11px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border-radius:12px;background:#15110e;
+  border:1px solid var(--line);color:var(--txt);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent2)}
+.field textarea{min-height:60px;resize:vertical}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.sheet .panel{background:var(--bg2);width:100%;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;
+  padding:16px 14px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet .panel .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--card2);
+  border:1px solid var(--line);font-size:12px;color:var(--muted);margin:0 0 6px 6px}
+.chip.on{background:#2f2318;color:var(--accent);border-color:#4a3625}
+.badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge.ok{background:#1d3a2b;color:#7ddbaa}
+.badge.warn{background:#3a2f1a;color:#f0c97a}
+.badge.bad{background:#3a1f1c;color:#f0a49b}
+.badge.info{background:#1c2a3a;color:#9cc4ee}
+.empty{text-align:center;color:var(--muted);padding:22px 0;font-size:13.5px}
+.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:#2a2119;border:1px solid #4a3625;color:var(--txt);padding:10px 16px;border-radius:12px;
+  font-size:13.5px;z-index:60;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+.thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#15110e}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th,table.tb td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+table.tb th{color:var(--muted);font-weight:600;font-size:11.5px;white-space:nowrap}
+table.tb tr:last-child td{border-bottom:0}
+table.tb tfoot td{font-weight:800;border-top:1px solid var(--line)}
+.tbwrap{overflow-x:auto}
+.menuGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.menuBtn{padding:10px 8px;border-radius:12px;background:var(--card2);border:1px solid var(--line);text-align:center}
+.menuBtn:active{background:#33291f}
+.menuBtn .mn{font-size:12.5px;font-weight:600;line-height:1.25}
+.menuBtn .mp{font-size:11.5px;color:var(--accent);margin-top:3px}
+.cartLine{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:6px}
+.qbtn{width:30px;height:30px;border-radius:8px;background:var(--card2);border:1px solid var(--line);font-weight:700}
+.qin{width:46px;text-align:center;padding:6px 2px;border-radius:8px;background:#15110e;border:1px solid var(--line)}
+.totalBar{background:var(--bg2);border-top:1px solid var(--line);padding:10px 0 0;margin-top:8px}
+.syncDot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:5px}
+.syncDot.on{background:var(--green)} .syncDot.off{background:#7a5b4a} .syncDot.busy{background:var(--accent)}
+.searchbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.searchbar input{flex:1;padding:12px;border-radius:12px;background:#15110e;border:1px solid var(--line);color:var(--txt);outline:none}
+.searchbar input:focus{border-color:var(--accent2)}
+.kbd{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:var(--muted);background:var(--card2)}
+.countRow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.countRow .cn{font-weight:600}
+.countRow input{width:88px;padding:9px;border-radius:10px;background:#15110e;border:1px solid var(--line);text-align:center;color:var(--txt)}
+.countRow input:focus{border-color:var(--accent2);outline:none}
+.countRow .df{min-width:64px;text-align:center;font-weight:700}
+.seg{display:flex;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 8px;border-radius:10px;color:var(--muted);font-weight:700;font-size:13px}
+.seg button.on{background:var(--card);color:var(--txt);box-shadow:var(--shadow)}
+.pill{font-size:11.5px;color:var(--muted)}
+.only-lg{display:none}
+.only-sm{display:block}
+.secHero{display:grid;grid-template-columns:1fr;gap:10px}
+.secHero .sc{cursor:pointer;text-align:start;width:100%}
+.secHero .sc .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.secHero .sc .h b{font-size:16px}
+
+html[data-theme="light"]{
+  --bg:#f5f8fc; --bg2:#ffffff; --card:#ffffff; --card2:#eef4fb; --line:#d9e5f2;
+  --txt:#12233a; --muted:#5c7189; --accent:#2f6fd0; --accent2:#1f5bb5;
+  --green:#1f9d63; --red:#d9534f; --blue:#2f6fd0; --shadow:0 6px 18px rgba(20,50,90,.08);
+}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-theme="light"] header.top{background:rgba(255,255,255,.95)}
+html[data-theme="light"] nav.tabs{background:rgba(255,255,255,.98)}
+html[data-theme="light"] nav.tabs button.on{background:#e7f0fb;color:#1f5bb5}
+html[data-theme="light"] nav.tabs button{color:#5c7189}
+html[data-theme="light"] .hero{background:linear-gradient(160deg,#e9f1fc,#ffffff);border-color:#c9dcf3}
+html[data-theme="light"] .field input,html[data-theme="light"] .field select,html[data-theme="light"] .field textarea{background:#fff}
+html[data-theme="light"] .sheet .panel{background:#fff}
+html[data-theme="light"] .toast{background:#fff;color:#12233a;border-color:#d9e5f2}
+html[data-theme="light"] .btn{color:#fff}
+html[data-theme="light"] .btn.ghost{color:#12233a;background:#eef4fb}
+html[data-theme="light"] .btn.danger{background:#fdecea;color:#b3392f;border-color:#f3c3bd}
+html[data-theme="light"] .menuBtn{background:#f3f7fd}
+html[data-theme="light"] .item .amt.out{color:#c25a4a}
+html[data-theme="light"] .badge.ok{background:#e3f6ec;color:#17784b}
+html[data-theme="light"] .badge.warn{background:#fdf3dc;color:#8a6212}
+html[data-theme="light"] .badge.bad{background:#fdecea;color:#b3392f}
+html[data-theme="light"] .badge.info{background:#e7f0fb;color:#1f5bb5}
+html[data-theme="light"] .syncDot.off{background:#c0ccd9}
+html[data-theme="light"] .chip.on{background:#e7f0fb;color:#1f5bb5;border-color:#bcd6f6}
+html[data-theme="light"] .stat{background:#f7faff}
+html[data-theme="light"] .item .ic{background:#eef4fb}
+html[data-theme="light"] .menuBtn .mp{color:#1f5bb5}
+html[data-theme="light"] .empty{color:#7a8ea3}
+html[data-theme="light"] .qbtn{background:#eef4fb}
+html[data-theme="light"] .qin,html[data-theme="light"] .countRow input,html[data-theme="light"] .searchbar input{background:#fff}
+html[data-theme="light"] .secbar button{background:#fff}
+html[data-theme="light"] .secbar button.on{color:#fff}
+
+/* ---------- desktop ---------- */
+@media(min-width:960px){
+  .only-lg{display:block}
+  .only-sm{display:none}
+  #side{display:flex;flex-direction:column;gap:14px;width:238px;position:fixed;inset-inline-start:0;top:0;bottom:0;
+    background:var(--bg2);border-inline-end:1px solid var(--line);padding:16px 12px;overflow-y:auto;z-index:25}
+  #side .brandline{font-weight:800;letter-spacing:2px;font-size:17px;
+    background:linear-gradient(180deg,#f6d9ac,#d08a3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #side .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  #side .secswitch{display:grid;gap:6px;margin-top:4px}
+  #side .secswitch button{display:flex;gap:8px;align-items:center;padding:10px 11px;border-radius:12px;color:var(--muted);
+    font-weight:700;font-size:13.5px;border:1px solid transparent;text-align:start}
+  #side .secswitch button.on{background:var(--card2);color:var(--txt);border-color:var(--line)}
+  #side .navlist{display:grid;gap:2px;margin-top:6px}
+  #side .navlist button{display:flex;gap:9px;align-items:center;padding:9px 11px;border-radius:11px;color:var(--muted);font-size:13.5px;text-align:start}
+  #side .navlist button:hover{background:var(--card)}
+  #side .navlist button.on{background:#2a2119;color:var(--accent);font-weight:700}
+  html[data-theme="light"] #side .navlist button.on{background:#e7f0fb;color:#1f5bb5}
+  #side .navlist .ic{width:20px;text-align:center}
+  #side .sidefoot{margin-top:auto;font-size:11.5px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
+  .main{margin-inline-start:238px}
+  nav.tabs{display:none}
+  header.top{padding:12px 24px}
+  main{padding:18px 0 40px}
+  .wrap{max-width:1440px;padding:0 24px}
+  .sheet{align-items:center;justify-content:center;padding:20px}
+  .sheet .panel{max-width:600px;border-radius:20px;border:1px solid var(--line);max-height:86vh}
+  .secbar{display:none}
+  .secHero{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:repeat(3,1fr)}
+  .dashStats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .cols2 .card{margin-bottom:0}
+  .saleGrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,.85fr);gap:12px;align-items:start}
+  .saleGrid .sticky{position:sticky;top:78px}
+  .menuGrid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px}
+  .menuBtn{padding:14px 10px}
+  .menuBtn .mn{font-size:13.5px}
+  .countGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+  .countRow input{width:96px}
+  .btn.w-auto{width:auto}
+}
+@media(min-width:1280px){
+  .wrap{max-width:1560px}
+  .saleGrid{grid-template-columns:minmax(0,1.5fr) minmax(420px,.8fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="side">
+    <div>
+      <div class="brandline" id="sideBrand">OVERMOOD</div>
+      <div class="sub" id="sideSub">نظام الحسابات</div>
+    </div>
+    <div class="secswitch" id="sideSec"></div>
+    <div class="navlist" id="sideNav"></div>
+    <div class="sidefoot">
+      <div class="row" style="justify-content:space-between">
+        <span><span class="syncDot off" id="syncDot2"></span><span id="syncTxt2">—</span></span>
+        <span class="row" style="gap:4px">
+          <button class="btn sm ghost" id="themeBtn2" style="padding:5px 8px">☀️</button>
+          <button class="btn sm ghost" id="langBtn2" style="padding:5px 8px">EN</button>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="between">
+        <div>
+          <div class="t" id="viewTitle">OVERMOOD</div>
+          <div class="u"><span id="whoami">—</span> · <span id="syncState"><span class="syncDot off"></span><span id="syncTxt">—</span></span></div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="btn sm ghost" id="themeBtn">☀️</button>
+          <button class="btn sm ghost" id="langBtn">EN</button>
+        </div>
+      </div>
+      <div class="secbar" id="secBar"></div>
+    </header>
+    <main><div class="wrap" id="view"></div></main>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</div>
+
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+
+<script>
+/* ================= i18n ================= */
+const DICT = {
+  ar: {
+    sub: 'نظام حسابات الكافيه', home: 'الرئيسية', sale: 'أوردر جديد', purchases: 'المشتريات', payments: 'المدفوعات',
+    salaries: 'الرواتب', inventory: 'المخزون', customers: 'العملاء', bookings: 'الحجوزات', settings: 'الإعدادات',
+    journal: 'اليوميات', counts: 'الجرد', debts: 'المديونيات', supDebts: 'ديون الموردين', custDebts: 'ديون العملاء',
+    secCustomer: 'حساب العميل', secPlace: 'حساب المكان', secHome: 'الرئيسية',
+    save: 'حفظ', close: 'إغلاق', add: 'إضافة', del: 'حذف', edit: 'تعديل', today: 'اليوم',
+    cash: 'كاش', card: 'فيزا', total: 'الإجمالي', discount: 'خصم', customer: 'العميل', table: 'الطرابيزة',
+    payMethod: 'طريقة الدفع', playstation: 'بلايستيشن', room: 'روم', hours: 'ساعات', note: 'ملاحظة',
+    subtotal: 'المجموع', repeatLast: 'تكرار آخر أوردر', saveSale: 'حفظ الأوردر', cart: 'الأوردر',
+    emptyCart: 'اضغط على صنف من المنيو تبدأ الأوردر', menu: 'المنيو', synced: 'متزامن', offline: 'أوفلاين',
+    saving: 'جاري الحفظ', saved: 'تم الحفظ', name: 'الاسم', phone: 'التليفون', price: 'السعر',
+    date: 'التاريخ', time: 'الوقت', package: 'الباقة', amount: 'المبلغ', type: 'النوع', status: 'الحالة',
+    month: 'الشهر', employee: 'الموظف', base: 'الأساسي', bonus: 'بونص', deduction: 'خصم', net: 'الصافي',
+    qty: 'الكمية', unit: 'الوحدة', minQty: 'الحد الأدنى', unitCost: 'سعر الوحدة', supplier: 'المورد',
+    category: 'التصنيف', item: 'الصنف', receipt: 'صورة الإيصال', none: 'مفيش بيانات لسه', back: 'رجوع',
+    balance: 'رصيد الكاش', monthNet: 'صافي الشهر', salesMonth: 'مبيعات الشهر', purchasesMonth: 'مشتريات الشهر',
+    paymentsMonth: 'مدفوعات الشهر', salariesMonth: 'رواتب الشهر', alerts: 'تنبيهات', recent: 'آخر الحركات',
+    months: 'آخر ٦ شهور', lowStock: 'أصناف مخزنها قرب يخلص', unpaid: 'مشتريات غير مدفوعة', dueSal: 'رواتب مستحقة',
+    bookingsToday: 'حجوزات النهاردة', newCustomer: '+ عميل جديد', selectRoom: 'اختار الروم', noRoom: 'بدون',
+    psHours: 'ساعات البلايستيشن', roomHours: 'ساعات الروم', addPs: 'أضف بلايستيشن', addRoom: 'أضف الروم',
+    pct: 'نسبة %', flat: 'مبلغ', login: 'دخول',
+    settingsCafe: 'بيانات الكافيه', settingsMenu: 'المنيو', settingsPay: 'طرق الدفع', settingsRooms: 'الرومات',
+    settingsEvents: 'باقات المناسبات', settingsData: 'النسخ الاحتياطي',
+    addItem: '+ صنف', addPay: '+ طريقة دفع', addRoom: '+ روم', addPkg: '+ باقة', psPrice: 'سعر ساعة البلايستيشن',
+    backup: 'تنزيل نسخة احتياطية', restore: 'استرجاع نسخة', currency: 'العملة', eventKind: 'مناسبة', roomKind: 'روم',
+    bookNow: 'حجز جديد', phone2: 'تليفون', items: 'أصناف', paid: 'مدفوع', unpaidLbl: 'غير مدفوع', due: 'مستحق',
+    /* new */
+    search: 'دور على صنف', searchHint: 'اكتب اسم الصنف ثم Enter', orderMeta: 'بيانات الأوردر',
+    saveHint: 'Ctrl+Enter للحفظ', credit: 'آجل', creditSale: 'أوردر آجل (على حساب العميل)', creditNeedsName: 'اكتب اسم العميل عشان الأجل',
+    dayJournal: 'يوميات', pickDay: 'اختار اليوم', cashIn: 'داخل كاش', cashOut: 'خارج كاش', dayNet: 'صافي اليوم',
+    movements: 'حركات اليوم', cashSales: 'مبيعات كاش', creditSales: 'مبيعات آجل', cashPurchases: 'مشتريات مدفوعة',
+    creditPurchases: 'مشتريات آجل', suppPaid: 'مدفوع لموردين', custPaid: 'تحصيل من عملاء', salariesPaid: 'رواتب مدفوعة',
+    expensesPaid: 'مصروفات ومدفوعات', week: 'آخر ٧ أيام', day: 'يوم', noMovements: 'مفيش حركات في اليوم ده',
+    count: 'جرد', startCount: 'ابدأ الجرد', countMode: 'وضع الجرد: عدّ كل صنف واكتب الكمية',
+    sysQty: 'كمية النظام', counted: 'الكمية المعدودة', diff: 'الفرق', countSave: 'حفظ الجرد',
+    countHistory: 'جرد سابق', countedItems: 'أصناف اتعدت', diffValue: 'قيمة الفرق', countNote: 'ملاحظة الجرد',
+    noInventory: 'مفيش أصناف في المخزن — ضيف أصناف الأول', countDone: 'تم حفظ الجرد', totalItems: 'إجمالي الأصناف',
+    supplierDebt: 'دين مورد', customerDebt: 'دين عميل', party: 'الاسم', desc: 'البيان', dueDate: 'تاريخ الاستحقاق',
+    remaining: 'الباقي', addPayment: 'تسجيل دفعة', payNow: 'المبلغ المدفوع', settled: 'مسدد', open: 'مفتوح',
+    overdue: 'متأخر', supplierOwed: 'ليّه عند الموردين', customerOwed: 'ليّا عند العملاء',
+    newDebt: 'دين جديد', debtPayment: 'دفعة على الدين', totalDebt: 'إجمالي الدين',
+    noDebts: 'مفيش ديون مسجلة', overdueCount: 'ديون متأخرة', allPaid: 'كله مسدد',
+    custSectionHint: 'المبيعات والأوردرات وديون العملاء', placeSectionHint: 'المشتريات والمصروفات والمخزون والجرد واليوميات',
+    todayOrders: 'أوردرات النهاردة', todayAmount: 'مبيعات النهاردة', goTo: 'افتح',
+    unpaidOrders: 'أوردرات آجلة', newDebtToday: 'ديون جديدة النهاردة', fromPurchases: 'من فاتورة مشتريات',
+    fromOrder: 'من أوردر', payDebt: 'دفع', collect: 'تحصيل', debtAdded: 'تم تسجيل الدين', payAdded: 'تم تسجيل الدفعة',
+    countLine: 'صنف', allItems: 'كل الأصناف', lastCount: 'آخر جرد', diffItems: 'أصناف فيها فرق'
+  },
+  en: {
+    sub: 'Café accounts', home: 'Home', sale: 'New order', purchases: 'Purchases', payments: 'Payments',
+    salaries: 'Salaries', inventory: 'Inventory', customers: 'Customers', bookings: 'Bookings', settings: 'Settings',
+    journal: 'Journal', counts: 'Stock count', debts: 'Debts', supDebts: 'Supplier debts', custDebts: 'Customer debts',
+    secCustomer: 'Customer account', secPlace: 'Place account', secHome: 'Home',
+    save: 'Save', close: 'Close', add: 'Add', del: 'Delete', edit: 'Edit', today: 'Today',
+    cash: 'Cash', card: 'Card', total: 'Total', discount: 'Discount', customer: 'Customer', table: 'Table',
+    payMethod: 'Payment', playstation: 'PlayStation', room: 'Room', hours: 'Hours', note: 'Note',
+    subtotal: 'Subtotal', repeatLast: 'Repeat last order', saveSale: 'Save order', cart: 'Order',
+    emptyCart: 'Tap a menu item to start', menu: 'Menu', synced: 'Synced', offline: 'Offline',
+    saving: 'Saving', saved: 'Saved', name: 'Name', phone: 'Phone', price: 'Price',
+    date: 'Date', time: 'Time', package: 'Package', amount: 'Amount', type: 'Type', status: 'Status',
+    month: 'Month', employee: 'Employee', base: 'Base', bonus: 'Bonus', deduction: 'Deduction', net: 'Net',
+    qty: 'Qty', unit: 'Unit', minQty: 'Min level', unitCost: 'Unit cost', supplier: 'Supplier',
+    category: 'Category', item: 'Item', receipt: 'Receipt photo', none: 'Nothing here yet', back: 'Back',
+    balance: 'Cash balance', monthNet: 'This month net', salesMonth: 'Sales this month', purchasesMonth: 'Purchases',
+    paymentsMonth: 'Payments', salariesMonth: 'Salaries', alerts: 'Alerts', recent: 'Recent activity',
+    months: 'Last 6 months', lowStock: 'Low stock items', unpaid: 'Unpaid purchases', dueSal: 'Salaries due',
+    bookingsToday: 'Bookings today', newCustomer: '+ New customer', selectRoom: 'Choose room', noRoom: 'None',
+    psHours: 'PlayStation hours', roomHours: 'Room hours', addPs: 'Add PlayStation', addRoom: 'Add room',
+    pct: 'Percent %', flat: 'Amount', login: 'Sign in',
+    settingsCafe: 'Café details', settingsMenu: 'Menu', settingsPay: 'Payment methods', settingsRooms: 'Rooms',
+    settingsEvents: 'Event packages', settingsData: 'Backup',
+    addItem: '+ Item', addPay: '+ Payment method', addRoom: '+ Room', addPkg: '+ Package', psPrice: 'PlayStation price / hour',
+    backup: 'Download backup', restore: 'Restore backup', currency: 'Currency', eventKind: 'Event', roomKind: 'Room',
+    bookNow: 'New booking', phone2: 'Phone', items: 'Items', paid: 'Paid', unpaidLbl: 'Unpaid', due: 'Due',
+    search: 'Find an item', searchHint: 'Type an item name, then Enter', orderMeta: 'Order details',
+    saveHint: 'Ctrl+Enter to save', credit: 'On credit', creditSale: 'On-credit order (customer account)', creditNeedsName: 'Add a customer name for a credit order',
+    dayJournal: 'Journal', pickDay: 'Pick a day', cashIn: 'Cash in', cashOut: 'Cash out', dayNet: 'Day net',
+    movements: 'Movements today', cashSales: 'Cash sales', creditSales: 'Credit sales', cashPurchases: 'Paid purchases',
+    creditPurchases: 'Credit purchases', suppPaid: 'Paid to suppliers', custPaid: 'Collected from customers', salariesPaid: 'Salaries paid',
+    expensesPaid: 'Expenses and payments', week: 'Last 7 days', day: 'day', noMovements: 'No movements this day',
+    count: 'Count', startCount: 'Start count', countMode: 'Count mode: count each item and enter the quantity',
+    sysQty: 'System qty', counted: 'Counted', diff: 'Diff', countSave: 'Save count',
+    countHistory: 'Previous counts', countedItems: 'Items counted', diffValue: 'Diff value', countNote: 'Count note',
+    noInventory: 'No inventory items yet — add items first', countDone: 'Count saved', totalItems: 'Total items',
+    supplierDebt: 'Supplier debt', customerDebt: 'Customer debt', party: 'Name', desc: 'Description', dueDate: 'Due date',
+    remaining: 'Remaining', addPayment: 'Record payment', payNow: 'Amount paid', settled: 'Settled', open: 'Open',
+    overdue: 'Overdue', supplierOwed: 'Owed to suppliers', customerOwed: 'Owed by customers',
+    newDebt: 'New debt', debtPayment: 'Payment on debt', totalDebt: 'Total debt',
+    noDebts: 'No debts recorded', overdueCount: 'Overdue debts', allPaid: 'All settled',
+    custSectionHint: 'Sales, orders and customer debts', placeSectionHint: 'Purchases, expenses, stock, counts and journal',
+    todayOrders: 'Orders today', todayAmount: 'Sales today', goTo: 'Open',
+    unpaidOrders: 'On-credit orders', newDebtToday: 'New debts today', fromPurchases: 'From a purchase invoice',
+    fromOrder: 'From an order', payDebt: 'Pay', collect: 'Collect', debtAdded: 'Debt recorded', payAdded: 'Payment recorded',
+    countLine: 'Item', allItems: 'All items', lastCount: 'Last count', diffItems: 'Items with a diff'
+  }
+};
+let LANG = 'ar';
+function t(k) { return (DICT[LANG] && DICT[LANG][k]) || (DICT.ar[k] || k); }
+
+/* ================= helpers ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const nowTime = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const d2 = (d) => { if (!d) return ''; const p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : String(d); };
+const newId = () => String(Date.now()) + '-' + Math.floor(Math.random() * 900 + 100);
+const LIST_KEYS = ['sales', 'purchases', 'payments', 'salaries', 'inventory', 'customers', 'bookings', 'debts', 'counts'];
+
+const S = { view: 'home', sec: 'home', db: null, cart: [], fb: null, sync: 'off', lang: 'ar', menuCat: '', countDraft: null, debtTab: 'supplier', journalDay: '' };
+
+function money(n) {
+  const v = num(n);
+  const s = Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return s + ' ' + (S.db ? S.db.settings.currency : 'ج.م');
+}
+function signed(n, dir) { return (dir === 'in' ? '+' : '−') + money(n); }
+function toast(msg, ms) {
+  const host = $('#toastHost');
+  host.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+  clearTimeout(host._t);
+  host._t = setTimeout(() => { host.innerHTML = ''; }, ms || 2400);
+}
+function modal(title, body, onMount) {
+  $('#modalHost').innerHTML = '<div class="sheet"><div class="panel"><div class="head"><h3>' + esc(title) +
+    '</h3><button class="btn sm ghost" data-close="1">' + t('close') + '</button></div><div id="modalBody">' + body + '</div></div></div>';
+  $('#modalHost').querySelector('[data-close]').onclick = closeModal;
+  $('#modalHost').querySelector('.sheet').addEventListener('click', e => { if (e.target.classList.contains('sheet')) closeModal(); });
+  if (onMount) onMount($('#modalBody'));
+}
+function closeModal() { $('#modalHost').innerHTML = ''; }
+function field(label, inner) { return '<div class="field"><label>' + label + '</label>' + inner + '</div>'; }
+function input(id, type, value, extra) { return '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value || '') + '" ' + (extra || '') + '>'; }
+
+/* ================= default data ================= */
+const DEFAULT_MENU = [
+  /* قهوة */
+  { name: 'قهوة تركي', price: 30, cat: 'قهوة' }, { name: 'قهوة فرنساوي', price: 35, cat: 'قهوة' },
+  { name: 'قهوة بندق', price: 40, cat: 'قهوة' }, { name: 'قهوة نوتيلا', price: 40, cat: 'قهوة' },
+  /* شاي ومشروبات ساخنة */
+  { name: 'شاي', price: 15, cat: 'شاي ومشروبات ساخنة' }, { name: 'شاي نكهات', price: 35, cat: 'شاي ومشروبات ساخنة' },
+  { name: 'شاي لاتيه', price: 30, cat: 'شاي ومشروبات ساخنة' }, { name: 'شاي كرك', price: 35, cat: 'شاي ومشروبات ساخنة' },
+  { name: 'ينسون', price: 20, cat: 'شاي ومشروبات ساخنة' }, { name: 'نعناع', price: 20, cat: 'شاي ومشروبات ساخنة' },
+  { name: 'قرفة', price: 20, cat: 'شاي ومشروبات ساخنة' }, { name: 'هوت سيدر', price: 35, cat: 'شاي ومشروبات ساخنة' },
+  /* قهوة ساخنة */
+  { name: 'اسبريسو س', price: 30, cat: 'قهوة ساخنة' }, { name: 'اسبريسو ل', price: 40, cat: 'قهوة ساخنة' },
+  { name: 'لاتيه', price: 50, cat: 'قهوة ساخنة' }, { name: 'كابيتشينو', price: 55, cat: 'قهوة ساخنة' },
+  { name: 'كورتادو', price: 50, cat: 'قهوة ساخنة' }, { name: 'موكا', price: 55, cat: 'قهوة ساخنة' },
+  { name: 'سبانيش لاتيه', price: 55, cat: 'قهوة ساخنة' }, { name: 'لاتيه كراميل', price: 60, cat: 'قهوة ساخنة' },
+  { name: 'نسكافيه', price: 45, cat: 'قهوة ساخنة' }, { name: 'هوت شوكلت', price: 45, cat: 'قهوة ساخنة' },
+  { name: 'هوت شوكلت مارشميلو', price: 55, cat: 'قهوة ساخنة' }, { name: 'سحلب مكسرات', price: 55, cat: 'قهوة ساخنة' },
+  { name: 'ديرتي اسبريسو', price: 80, cat: 'قهوة ساخنة' },
+  /* آيس كوفي */
+  { name: 'آيس لاتيه', price: 60, cat: 'آيس كوفي' }, { name: 'آيس موكا', price: 65, cat: 'آيس كوفي' },
+  { name: 'آيس موكا شوكلت', price: 65, cat: 'آيس كوفي' }, { name: 'آيس كراميل لاتيه', price: 65, cat: 'آيس كوفي' },
+  { name: 'آيس امريكانو', price: 50, cat: 'آيس كوفي' }, { name: 'آيس ماتشا', price: 65, cat: 'آيس كوفي' },
+  { name: 'آيس كابيتشينو', price: 65, cat: 'آيس كوفي' }, { name: 'آيس فانيلا لاتيه', price: 65, cat: 'آيس كوفي' },
+  { name: 'آيس سبانيش لاتيه', price: 65, cat: 'آيس كوفي' }, { name: 'آيس بندق لاتيه', price: 65, cat: 'آيس كوفي' },
+  { name: 'آيس استروبيري ماتشا', price: 75, cat: 'آيس كوفي' }, { name: 'بوبا بأنواعها (دوبي بيري-مانجو)', price: 80, cat: 'آيس كوفي' },
+  { name: 'آيس تي (بانواعه)', price: 45, cat: 'آيس كوفي' },
+  /* فرابيه */
+  { name: 'فرابيه كلاسيك', price: 60, cat: 'فرابيه' }, { name: 'فرابيه موكا', price: 65, cat: 'فرابيه' },
+  { name: 'فرابيه كراميل', price: 60, cat: 'فرابيه' }, { name: 'فرابيه شوكلت', price: 60, cat: 'فرابيه' },
+  { name: 'فرابتشينو', price: 70, cat: 'فرابيه' },
+  /* آيس كريم */
+  { name: 'بوله', price: 25, cat: 'آيس كريم' }, { name: 'زبوله', price: 30, cat: 'آيس كريم' },
+  /* إفطار */
+  { name: 'londomie', price: 25, cat: 'إفطار' }, { name: 'londomie صغير', price: 15, cat: 'إفطار' },
+  { name: 'Shisha', price: 50, cat: 'إفطار' }, { name: 'بلايستيشن', price: 40, cat: 'إفطار' },
+  /* مشاريب غازية */
+  { name: 'ريدبول', price: 70, cat: 'مشاريب غازية' }, { name: 'تويسـت', price: 35, cat: 'مشاريب غازية' },
+  { name: 'كولا V', price: 35, cat: 'مشاريب غازية' }, { name: 'ماونت ديو', price: 35, cat: 'مشاريب غازية' },
+  { name: 'بيبسي', price: 35, cat: 'مشاريب غازية' }, { name: 'سيفن', price: 35, cat: 'مشاريب غازية' },
+  { name: 'ميرندا', price: 35, cat: 'مشاريب غازية' }, { name: 'شويبس', price: 35, cat: 'مشاريب غازية' },
+  { name: 'فيروز', price: 35, cat: 'مشاريب غازية' }, { name: 'ستينج', price: 35, cat: 'مشاريب غازية' },
+  { name: 'فيوري', price: 35, cat: 'مشاريب غازية' }, { name: 'مياه', price: 5, cat: 'مشاريب غازية' },
+  { name: 'مياه كبيرة', price: 10, cat: 'مشاريب غازية' },
+  /* صودا */
+  { name: 'موهيتو كلاسيك', price: 55, cat: 'صودا' }, { name: 'موهيتو بلوبيري', price: 60, cat: 'صودا' },
+  { name: 'موهيتو ميكس بيري', price: 60, cat: 'صودا' }, { name: 'موهيتو باشن فروت', price: 60, cat: 'صودا' },
+  { name: 'موهيتو فراوله', price: 65, cat: 'صودا' }, { name: 'موهيتو خوخ', price: 60, cat: 'صودا' },
+  { name: 'موهيتو أناناس', price: 60, cat: 'صودا' }, { name: 'بلو موهيتو', price: 60, cat: 'صودا' },
+  { name: 'صن رايز', price: 60, cat: 'صودا' }, { name: 'صن شاين', price: 60, cat: 'صودا' },
+  { name: 'شيري كولا', price: 60, cat: 'صودا' },
+  /* ميكسات */
+  { name: 'مانجو فروله', price: 70, cat: 'ميكسات' }, { name: 'فروله موز', price: 70, cat: 'ميكسات' },
+  { name: 'مانجا كيوي', price: 70, cat: 'ميكسات' }, { name: 'مانجا بلح', price: 70, cat: 'ميكسات' },
+  { name: 'مانجا باشون', price: 70, cat: 'ميكسات' }, { name: 'مانجا خوخ', price: 70, cat: 'ميكسات' },
+  { name: 'كوكو ليمون', price: 50, cat: 'ميكسات' }, { name: 'برتقال ليمون', price: 70, cat: 'ميكسات' },
+  { name: 'بطيخ نعناع', price: 70, cat: 'ميكسات' }, { name: 'فروله نعناع', price: 70, cat: 'ميكسات' },
+  { name: 'افاكادو كيوي', price: 80, cat: 'ميكسات' }, { name: 'افاكادو مانجا', price: 80, cat: 'ميكسات' },
+  { name: 'مانجو بيتش', price: 75, cat: 'ميكسات' },
+  { name: 'ميكس الشيماء ويه (افاكادو+بلح+مكسرات)', price: 80, cat: 'ميكسات' },
+  { name: 'ميكس السعاده (مانجا+موز+لبن+ايس فانيلا)', price: 80, cat: 'ميكسات' },
+  { name: 'فياجرا بلس (موز-لوز-كاچو-عسل-افاكادو)', price: 85, cat: 'ميكسات' },
+  /* سموذي */
+  { name: 'سموذي مانجا', price: 55, cat: 'سموذي' }, { name: 'سموذي بلوبيري', price: 60, cat: 'سموذي' },
+  { name: 'سموذي ميكس بيري', price: 55, cat: 'سموذي' }, { name: 'سموذي كيوي', price: 65, cat: 'سموذي' },
+  { name: 'سموذي خوخ', price: 65, cat: 'سموذي' }, { name: 'سموذي فروله', price: 55, cat: 'سموذي' },
+  { name: 'سموذي ليمون', price: 50, cat: 'سموذي' }, { name: 'سموذي ليمون نعناع', price: 55, cat: 'سموذي' },
+  { name: 'سموذي بيناكولادا', price: 65, cat: 'سموذي' }, { name: 'سموذي بلو مانجو', price: 75, cat: 'سموذي' },
+  /* عصاير */
+  { name: 'عصير مانجا', price: 50, cat: 'عصاير' }, { name: 'عصير فروله', price: 50, cat: 'عصاير' },
+  { name: 'عصير جوافه', price: 50, cat: 'عصاير' }, { name: 'عصير كيوي', price: 60, cat: 'عصاير' },
+  { name: 'عصير موز', price: 50, cat: 'عصاير' }, { name: 'عصير ليمون', price: 40, cat: 'عصاير' },
+  { name: 'عصير ليمون نعناع', price: 45, cat: 'عصاير' }, { name: 'عصير برتقال', price: 50, cat: 'عصاير' },
+  { name: 'عصير بطيخ', price: 50, cat: 'عصاير' }, { name: 'عصير رمان', price: 50, cat: 'عصاير' },
+  { name: 'عصير بلح', price: 55, cat: 'عصاير' }, { name: 'عصير خوخ', price: 60, cat: 'عصاير' },
+  { name: 'عصير اناناس', price: 55, cat: 'عصاير' }, { name: 'عصير افاكادو', price: 65, cat: 'عصاير' },
+  { name: 'زيادي خلاط بانواعه', price: 50, cat: 'عصاير' },
+  /* ميلك شيك */
+  { name: 'شيك ليمون', price: 60, cat: 'ميلك شيك' }, { name: 'شيك ليمون نعناع', price: 65, cat: 'ميلك شيك' },
+  { name: 'شيك بيناكولادا', price: 75, cat: 'ميلك شيك' }, { name: 'شيك بلو مانجو', price: 85, cat: 'ميلك شيك' },
+  { name: 'شيك كوكيز', price: 85, cat: 'ميلك شيك' }, { name: 'شيك ميكس درينك', price: 85, cat: 'ميلك شيك' },
+  { name: 'شيك لوتس', price: 70, cat: 'ميلك شيك' }, { name: 'شيك قهوه', price: 75, cat: 'ميلك شيك' },
+  { name: 'شيك كارميل', price: 65, cat: 'ميلك شيك' }, { name: 'شيك ماتشا', price: 80, cat: 'ميلك شيك' },
+  { name: 'شيك شوكلت', price: 65, cat: 'ميلك شيك' }, { name: 'شيك اوريو', price: 65, cat: 'ميلك شيك' },
+  { name: 'شيك مانجا', price: 65, cat: 'ميلك شيك' }, { name: 'شيك بلوبيري', price: 65, cat: 'ميلك شيك' },
+  { name: 'شيك ميكس بيري', price: 65, cat: 'ميلك شيك' }, { name: 'شيك كيوي', price: 75, cat: 'ميلك شيك' },
+  { name: 'شيك خوخ', price: 65, cat: 'ميلك شيك' }, { name: 'شيك فراوله', price: 65, cat: 'ميلك شيك' },
+  { name: 'شيك موز', price: 65, cat: 'ميلك شيك' },
+  /* وافيل */
+  { name: 'وافل ميكس', price: 70, cat: 'وافيل' }, { name: 'وافل فواكه', price: 65, cat: 'وافيل' },
+  { name: 'فته وافل', price: 65, cat: 'وافيل' }, { name: 'بان كيك 6', price: 65, cat: 'وافيل' },
+  { name: 'بان كيك 12', price: 65, cat: 'وافيل' }, { name: 'وافيل نوتيلا', price: 85, cat: 'وافيل' },
+  { name: 'وافيل شوكلت', price: 85, cat: 'وافيل' }, { name: 'وافيل لوتس', price: 80, cat: 'وافيل' },
+  { name: 'وافيل كارميل', price: 40, cat: 'وافيل' }, { name: 'وافيل وايت', price: 65, cat: 'وافيل' },
+  /* ديسرت */
+  { name: 'كيك hanny', price: 80, cat: 'ديسرت' }, { name: 'ريد غيلد', price: 80, cat: 'ديسرت' },
+  { name: 'سينابون', price: 75, cat: 'ديسرت' }, { name: 'كارميل ديزرت', price: 80, cat: 'ديسرت' },
+  { name: 'فلوتس', price: 80, cat: 'ديسرت' }, { name: 'كادبوري', price: 80, cat: 'ديسرت' },
+  { name: 'مولتن كيك', price: 90, cat: 'ديسرت' }, { name: 'تشيز كيك', price: 80, cat: 'ديسرت' },
+  { name: 'شوكلت كيك', price: 80, cat: 'ديسرت' }, { name: 'ميجا براوني', price: 85, cat: 'ديسرت' },
+  { name: 'رافيلو', price: 80, cat: 'ديسرت' }, { name: 'بيغ تْرول', price: 80, cat: 'ديسرت' },
+  /* سندوتش */
+  { name: 'كرواسون سندوتش', price: 0, cat: 'سندوتش' }, { name: 'كرواسون ساده', price: 0, cat: 'سندوتش' },
+  { name: 'كرواسون كيري بسطرمه', price: 0, cat: 'سندوتش' }, { name: 'سندوتش لشون مدخن', price: 0, cat: 'سندوتش' },
+  { name: 'سندوتش حبه كامله تركي', price: 0, cat: 'سندوتش' }, { name: 'سندوتش سلامي', price: 0, cat: 'سندوتش' },
+  /* عروض */
+  { name: 'بوكس السعاده (كيكه-وافل-كارميل-شوكلت-شوكلت وايت)', price: 100, cat: 'عروض' }
+];
+function defaultSettings() {
+  return {
+    cafeName: 'Overmood', currency: 'ج.م',
+    menu: DEFAULT_MENU.slice(),
+    payMethods: ['كاش', 'فيزا', 'انستاباي', 'محفظة', 'آجل'],
+    rooms: [{ name: 'Room 1', price: 120 }, { name: 'Room 2', price: 120 }, { name: 'Room 3', price: 150 }, { name: 'Room 4', price: 150 }],
+    psPrice: 40,
+    eventPackages: [{ name: 'عيد ميلاد', price: 250 }, { name: 'حفلة أطفال', price: 400 }, { name: 'تجمع عائلي', price: 600 }],
+    purchaseCats: ['خامات (بن/ألبان/سكر)', 'تغليف وأكواب', 'معدات', 'نظافة', 'صيانة', 'أثاث', 'أخرى'],
+    paymentTypes: ['إيجار', 'كهرباء', 'مياه', 'إنترنت', 'غاز', 'صيانة', 'تسويق', 'توصيل', 'ضرائب', 'أخرى'],
+    inventoryUnits: ['كجم', 'لتر', 'علبة', 'كرتونة', 'قطعة'],
+    menuVersion: 2
+  };
+}
+function seedDB() {
+  return {
+    users: [], sales: [], purchases: [], payments: [], salaries: [], inventory: [], customers: [], bookings: [],
+    debts: [], counts: [],
+    settings: Object.assign(defaultSettings(), { _ts: 1 }),
+    deleted: {}, rev: 0
+  };
+}
+
+/* ================= storage ================= */
+const DB_KEY = 'overmood.db.v2';
+function loadDB() {
+  if (S.db) return S.db;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) { d = null; }
+  if (!d || !d.users) d = seedDB();
+  d.settings = Object.assign(defaultSettings(), d.settings || {});
+  if (!d.settings.menuVersion) {
+    const m = d.settings.menu || [];
+    if (!m.length || String((m[0] || {}).name) === 'إسبريسو') d.settings.menu = DEFAULT_MENU.slice();
+    d.settings.menuVersion = 2;
+    d.settings._ts = Date.now();
+  }
+  LIST_KEYS.forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+  if (!d.deleted) d.deleted = {};
+  S.db = d;
+  return d;
+}
+function saveLocal() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(S.db)); }
+  catch (e) { toast('مساحة التخزين امتلّت — نزّل نسخة احتياطية'); }
+}
+
+/* ================= firebase sync ================= */
+const FB = {
+  apiKey: 'AIzaSyDVtKciCE50_Mz4UIaCD793va5m6JMpWoY',
+  authDomain: 'overmood-accounts.firebaseapp.com',
+  projectId: 'overmood-accounts',
+  appId: '1:389390795828:web:c45006fa9d9c67af11b661'
+};
+const DOC_URL = 'https://firestore.googleapis.com/v1/projects/' + FB.projectId + '/databases/(default)/documents/cafes/overmood';
+const AUTH_KEY = 'overmood.fbauth.v2';
+const NO_SYNC = /[?&](local|nosync)=1/.test(location.search);
+
+function setSync(state, text) {
+  S.sync = state;
+  const el = $('#syncState');
+  if (el) {
+    const dot = el.querySelector('.syncDot');
+    dot.className = 'syncDot ' + (state === 'on' ? 'on' : state === 'busy' ? 'busy' : 'off');
+    $('#syncTxt').textContent = text || (state === 'on' ? t('synced') : state === 'busy' ? t('saving') : t('offline'));
+  }
+  const d2el = $('#syncDot2');
+  if (d2el) d2el.className = 'syncDot ' + (state === 'on' ? 'on' : state === 'busy' ? 'busy' : 'off');
+  const t2 = $('#syncTxt2');
+  if (t2) t2.textContent = text || (state === 'on' ? t('synced') : state === 'busy' ? t('saving') : t('offline'));
+}
+
+async function fbAuth() {
+  let a = null;
+  try { a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) {}
+  if (a && a.refreshToken) {
+    if (a.exp && a.exp > Date.now() + 60000) return a.idToken;
+    try {
+      const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB.apiKey, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refreshToken)
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const next = { idToken: j.id_token, refreshToken: j.refresh_token, exp: Date.now() + (num(j.expires_in) * 1000) };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(next));
+        return next.idToken;
+      }
+    } catch (e) {}
+  }
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + FB.apiKey, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+  });
+  if (!r.ok) throw new Error('firebase auth failed');
+  const j = await r.json();
+  const rec = { idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (num(j.expiresIn) * 1000), uid: j.localId };
+  localStorage.setItem(AUTH_KEY, JSON.stringify(rec));
+  return rec.idToken;
+}
+
+function mergeRecords(local, remote) {
+  const byId = {};
+  (local || []).forEach(r => { byId[r.id] = r; });
+  (remote || []).forEach(r => {
+    const cur = byId[r.id];
+    if (!cur || num(r._ts) >= num(cur._ts)) byId[r.id] = r;
+  });
+  return Object.keys(byId).map(k => byId[k]);
+}
+
+function mergeDB(local, remote) {
+  if (!remote) return local;
+  const out = Object.assign({}, local);
+  LIST_KEYS.forEach(k => { out[k] = mergeRecords(local[k], remote[k]); });
+  out.users = mergeRecords(local.users, remote.users);
+  const ld = local.deleted || {}, rd = remote.deleted || {};
+  const del = Object.assign({}, ld);
+  Object.keys(rd).forEach(id => { del[id] = Math.max(num(ld[id]), num(rd[id])); });
+  out.deleted = del;
+  LIST_KEYS.forEach(k => { out[k] = out[k].filter(r => !(del[r.id] && del[r.id] >= num(r._ts))); });
+  if (num((remote.settings || {})._ts) > num((local.settings || {})._ts)) out.settings = Object.assign(defaultSettings(), remote.settings);
+  out.rev = Math.max(num(local.rev), num(remote.rev));
+  return out;
+}
+
+async function fbPull() {
+  const token = await fbAuth();
+  const r = await fetch(DOC_URL, { headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('pull ' + r.status);
+  const j = await r.json();
+  const payload = j.fields && j.fields.payload ? j.fields.payload.stringValue : null;
+  return payload ? JSON.parse(payload) : null;
+}
+
+async function fbPush() {
+  const token = await fbAuth();
+  const body = { fields: { payload: { stringValue: JSON.stringify(S.db) }, updatedAt: { integerValue: String(Date.now()) } } };
+  const r = await fetch(DOC_URL, { method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('push ' + r.status);
+}
+
+async function syncNow(pushFirst) {
+  if (NO_SYNC) { setSync('off', 'local'); return; }
+  try {
+    setSync('busy');
+    if (pushFirst) await fbPush();
+    const remote = await fbPull();
+    if (remote) {
+      const merged = mergeDB(loadDB(), remote);
+      const changed = JSON.stringify(merged) !== JSON.stringify(S.db);
+      S.db = merged; saveLocal();
+      if (changed) { await fbPush(); if (S.view) renderView(); }
+    } else if (pushFirst) {
+      await fbPush();
+    }
+    setSync('on');
+  } catch (e) {
+    setSync('off', t('offline'));
+  }
+}
+
+/* ================= computations ================= */
+function isCreditSale(r) { return String(r.payMethod || '') === 'آجل' || r.credit === true; }
+function debtRemaining(d) { return num(d.amount) - (d.payments || []).reduce((a, p) => a + num(p.amount), 0); }
+function debtStatus(d) {
+  const rem = debtRemaining(d);
+  if (rem <= 0.01) return { k: 'ok', label: t('settled') };
+  if (d.dueDate && String(d.dueDate) < today()) return { k: 'bad', label: t('overdue') };
+  return { k: 'warn', label: t('open') };
+}
+function debtStats(type) {
+  const list = loadDB().debts.filter(d => !type || d.type === type);
+  let total = 0, remaining = 0, overdue = 0, count = 0;
+  list.forEach(d => {
+    total += num(d.amount);
+    const rem = debtRemaining(d);
+    remaining += rem;
+    if (rem > 0.01) { count++; if (d.dueDate && String(d.dueDate) < today()) overdue++; }
+  });
+  return { total, remaining, overdue, count };
+}
+
+function journalData(day) {
+  const db = loadDB();
+  day = day || today();
+  const sales = db.sales.filter(r => String(r.date) === day);
+  const purchases = db.purchases.filter(r => String(r.date) === day);
+  const payments = db.payments.filter(r => String(r.date) === day);
+  const salaries = db.salaries.filter(r => String(r.status) !== 'مستحق' && String(r.paidDate || '') === day);
+  const debtPays = [];
+  db.debts.forEach(d => (d.payments || []).forEach(p => {
+    if (String(p.date) === day) debtPays.push({ id: p.id, date: p.date, amount: num(p.amount), method: p.method || '', note: p.note || '', type: d.type, party: d.party, debtId: d.id });
+  }));
+  const salesTotal = sales.reduce((a, r) => a + num(r.total), 0);
+  const creditSalesTotal = sales.filter(isCreditSale).reduce((a, r) => a + num(r.total), 0);
+  const cashSalesTotal = salesTotal - creditSalesTotal;
+  const purchasesTotal = purchases.reduce((a, r) => a + num(r.total), 0);
+  const creditPurchTotal = purchases.filter(r => String(r.paid) === 'لا').reduce((a, r) => a + num(r.total), 0);
+  const cashPurchTotal = purchasesTotal - creditPurchTotal;
+  const paymentsTotal = payments.reduce((a, r) => a + num(r.amount), 0);
+  const salariesTotal = salaries.reduce((a, r) => a + num(r.net), 0);
+  const custPaid = debtPays.filter(p => p.type === 'customer').reduce((a, p) => a + p.amount, 0);
+  const suppPaid = debtPays.filter(p => p.type === 'supplier').reduce((a, p) => a + p.amount, 0);
+  const cashIn = cashSalesTotal + custPaid;
+  const cashOut = cashPurchTotal + paymentsTotal + salariesTotal + suppPaid;
+
+  const byMethod = {};
+  sales.forEach(r => { const m = r.payMethod || t('cash'); byMethod[m] = (byMethod[m] || 0) + num(r.total); });
+
+  const moves = [];
+  sales.forEach(r => moves.push({ time: r.time || '', kind: isCreditSale(r) ? t('creditSales') : t('sale'),
+    label: (r.table ? 'ط ' + r.table + ' · ' : '') + (r.customerName || (r.items || []).map(i => i.name).slice(0, 3).join('، ')),
+    amount: num(r.total), dir: isCreditSale(r) ? 'credit' : 'in', ref: r.id }));
+  purchases.forEach(r => moves.push({ time: '', kind: t('purchases'), label: r.item + (r.supplier ? ' — ' + r.supplier : ''),
+    amount: num(r.total), dir: String(r.paid) === 'لا' ? 'credit' : 'out', ref: r.id }));
+  payments.forEach(r => moves.push({ time: '', kind: t('payments'), label: r.type + (r.payee ? ' — ' + r.payee : ''), amount: num(r.amount), dir: 'out', ref: r.id }));
+  salaries.forEach(r => moves.push({ time: '', kind: t('salaries'), label: r.employee, amount: num(r.net), dir: 'out', ref: r.id }));
+  debtPays.forEach(p => moves.push({ time: '', kind: p.type === 'supplier' ? t('suppPaid') : t('custPaid'), label: p.party, amount: p.amount, dir: p.type === 'supplier' ? 'out' : 'in', ref: p.debtId }));
+
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = new Date(); dt.setDate(dt.getDate() - i);
+    const ds = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    const s = db.sales.filter(r => String(r.date) === ds).reduce((a, r) => a + num(r.total), 0);
+    const p = db.purchases.filter(r => String(r.date) === ds).reduce((a, r) => a + num(r.total), 0);
+    const e = db.payments.filter(r => String(r.date) === ds).reduce((a, r) => a + num(r.amount), 0);
+    let dp = 0;
+    db.debts.forEach(d => (d.payments || []).forEach(x => { if (String(x.date) === ds) dp += num(x.amount) * (d.type === 'customer' ? 1 : -1); }));
+    week.push({ day: ds, sales: s, out: p + e, net: s - p - e + dp });
+  }
+  return { day, sales, purchases, payments, salaries, debtPays, salesTotal, cashSalesTotal, creditSalesTotal, purchasesTotal,
+    cashPurchTotal, creditPurchTotal, paymentsTotal, salariesTotal, custPaid, suppPaid, cashIn, cashOut, net: cashIn - cashOut,
+    byMethod, moves, week, orders: sales.length, newDebtsToday: sales.filter(isCreditSale).length + purchases.filter(r => String(r.paid) === 'لا').length };
+}
+
+function dashboardData() {
+  const db = loadDB();
+  const j = journalData(today());
+  const totals = { sales: 0, purchases: 0, payments: 0, salaries: 0, unpaidPurchases: 0, dueSalaries: 0, ps: 0, rooms: 0, events: 0 };
+  const monthly = {};
+  const bucket = m => (monthly[m] = monthly[m] || { month: m, sales: 0, purchases: 0, payments: 0, salaries: 0 });
+  db.sales.forEach(r => {
+    const v = num(r.total); totals.sales += v; bucket(String(r.date).slice(0, 7)).sales += v;
+    (r.items || []).forEach(it => {
+      if (it.kind === 'ps') totals.ps += num(it.price) * num(it.qty);
+      if (it.kind === 'room') totals.rooms += num(it.price) * num(it.qty);
+    });
+    if (r.kind === 'event') totals.events += v;
+  });
+  db.purchases.forEach(r => { const v = num(r.total); totals.purchases += v; bucket(String(r.date).slice(0, 7)).purchases += v; if (String(r.paid) === 'لا') totals.unpaidPurchases += v; });
+  db.payments.forEach(r => { const v = num(r.amount); totals.payments += v; bucket(String(r.date).slice(0, 7)).payments += v; });
+  db.salaries.forEach(r => {
+    const v = num(r.net);
+    if (String(r.status) === 'مستحق') totals.dueSalaries += v;
+    else { totals.salaries += v; bucket(String(r.paidDate || (r.month + '-01')).slice(0, 7)).salaries += v; }
+  });
+  let debtPaidOut = 0, debtPaidIn = 0, cashInAll = 0, cashOutAll = 0;
+  db.debts.forEach(d => (d.payments || []).forEach(p => { if (d.type === 'supplier') { debtPaidOut += num(p.amount); } else { debtPaidIn += num(p.amount); } }));
+  db.sales.forEach(r => { if (!isCreditSale(r)) cashInAll += num(r.total); });
+  db.purchases.forEach(r => { if (String(r.paid) !== 'لا') cashOutAll += num(r.total); });
+  db.payments.forEach(r => { cashOutAll += num(r.amount); });
+  db.salaries.forEach(r => { if (String(r.status) !== 'مستحق') cashOutAll += num(r.net); });
+  cashInAll += debtPaidIn; cashOutAll += debtPaidOut;
+  const months = Object.keys(monthly).sort().reverse().slice(0, 6).map(m => {
+    const b = monthly[m]; b.net = b.sales - b.purchases - b.payments - b.salaries; return b;
+  });
+  const cur = monthly[today().slice(0, 7)] || { sales: 0, purchases: 0, payments: 0, salaries: 0 };
+  const recent = [];
+  db.sales.forEach(r => recent.push({ kind: t('sale'), date: r.date, label: (r.table ? 'ط ' + r.table + ' · ' : '') + (r.customerName || (r.items || []).map(i => i.name).slice(0, 2).join('، ')), amount: num(r.total), dir: isCreditSale(r) ? 'credit' : 'in' }));
+  db.purchases.forEach(r => recent.push({ kind: t('purchases'), date: r.date, label: r.item, amount: num(r.total), dir: String(r.paid) === 'لا' ? 'credit' : 'out' }));
+  db.payments.forEach(r => recent.push({ kind: t('payments'), date: r.date, label: r.type + (r.payee ? ' — ' + r.payee : ''), amount: num(r.amount), dir: 'out' }));
+  db.salaries.forEach(r => { if (String(r.status) !== 'مستحق') recent.push({ kind: t('salaries'), date: r.paidDate || (r.month + '-01'), label: r.employee, amount: num(r.net), dir: 'out' }); });
+  recent.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const lowStock = db.inventory.filter(r => num(r.minQty) > 0 && num(r.qty) <= num(r.minQty));
+  const lastCount = db.counts.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || num(b._ts) - num(a._ts))[0] || null;
+  return {
+    settings: db.settings, today: today(), totals,
+    balance: totals.sales - totals.purchases - totals.payments - totals.salaries,
+    cashBalance: cashInAll - cashOutAll,
+    month: { key: today().slice(0, 7), sales: cur.sales, purchases: cur.purchases, payments: cur.payments, salaries: cur.salaries, net: cur.sales - cur.purchases - cur.payments - cur.salaries },
+    months, lowStock, recent: recent.slice(0, 10), journal: j,
+    supDebt: debtStats('supplier'), custDebt: debtStats('customer'),
+    bookingsValue: db.bookings.reduce((a, b) => a + num(b.price), 0),
+    todaySales: db.sales.filter(r => r.date === today()).length,
+    todayBookings: db.bookings.filter(b => b.date === today()).length,
+    lastCount,
+    counts: { purchases: db.purchases.length, payments: db.payments.length, salaries: db.salaries.length, inventory: db.inventory.length, sales: db.sales.length, customers: db.customers.length, debts: db.debts.length }
+  };
+}
+
+/* ================= api ================= */
+let pushTimer = null;
+function touch(rec) { rec._ts = Date.now(); return rec; }
+function afterWrite() {
+  saveLocal();
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { syncNow(true); }, 800);
+}
+function newToken() { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a).map(b => ('0' + b.toString(16)).slice(-2)).join(''); }
+
+function localApi(action, p) {
+  p = p || {};
+  const db = loadDB();
+  switch (action) {
+    case 'dashboard': return dashboardData();
+    case 'journal': return journalData(p.day || today());
+    case 'list': {
+      const table = p.table;
+      if (LIST_KEYS.indexOf(table) < 0) throw new Error('جدول غير معروف');
+      const rows = (db[table] || []).slice().sort((a, b) => String(b.date || b.updatedAt || b.createdAt || '').localeCompare(String(a.date || a.updatedAt || a.createdAt || '')) || num(b._ts) - num(a._ts));
+      return { rows };
+    }
+    case 'addSale': {
+      const r = p.row || {};
+      const items = (r.items || []).filter(i => i && i.name && num(i.qty) > 0);
+      if (!items.length) throw new Error(t('emptyCart'));
+      const credit = r.credit === true || String(r.payMethod || '') === 'آجل';
+      if (credit && !String(r.customerName || '').trim()) throw new Error(t('creditNeedsName'));
+      const sub = items.reduce((a, i) => a + num(i.price) * num(i.qty), 0);
+      let disc = r.discountType === 'pct' ? sub * num(r.discountValue) / 100 : num(r.discountValue);
+      disc = Math.min(disc, sub);
+      const row = touch({ id: newId(), date: r.date || today(), time: r.time || nowTime(), kind: r.kind || 'sale',
+        items, table: r.table || '', payMethod: r.payMethod || '', credit: credit, customerId: r.customerId || '', customerName: r.customerName || '',
+        subtotal: sub, discountType: r.discountType || 'flat', discountValue: num(r.discountValue), discount: disc, total: sub - disc,
+        note: r.note || '', createdAt: new Date().toISOString() });
+      db.sales.push(row);
+      if (r.customerId && r.customerName) {
+        const c = db.customers.find(x => x.id === r.customerId);
+        if (c) { c.orders = num(c.orders) + 1; c.lastOrder = row.date; touch(c); }
+      }
+      let debt = null;
+      if (credit) {
+        debt = touch({ id: newId(), type: 'customer', party: r.customerName, phone: '', desc: t('fromOrder') + ' · ' + (r.table ? 'ط ' + r.table : row.date),
+          amount: num(row.total), date: row.date, dueDate: '', note: '', payments: [], saleId: row.id, createdAt: new Date().toISOString() });
+        db.debts.push(debt);
+      }
+      afterWrite(); return { row, debt };
+    }
+    case 'addCustomer': {
+      const r = p.row || {};
+      if (!r.name) throw new Error(t('name'));
+      const row = touch({ id: newId(), name: r.name, phone: r.phone || '', note: r.note || '', orders: 0, createdAt: today() });
+      db.customers.push(row); afterWrite(); return { row };
+    }
+    case 'addBooking': {
+      const r = p.row || {};
+      if (!r.date) throw new Error(t('date'));
+      const row = touch({ id: newId(), kind: r.kind || 'room', room: r.room || '', packageName: r.packageName || '',
+        date: r.date, time: r.time || '', hours: num(r.hours), price: num(r.price), customerName: r.customerName || '', phone: r.phone || '',
+        note: r.note || '', status: r.status || 'مؤكد', createdAt: today() });
+      db.bookings.push(row); afterWrite(); return { row };
+    }
+    case 'addPurchase': {
+      const r = p.row || {}; const qty = num(r.qty) || 1; const unitCost = num(r.unitCost);
+      const total = num(r.total) || qty * unitCost;
+      if (!r.item) throw new Error(t('item'));
+      if (total <= 0) throw new Error(t('amount'));
+      const unpaid = r.paid === false || r.paid === 'لا';
+      const row = touch({ id: newId(), date: r.date || today(), supplier: r.supplier || '', category: r.category || '',
+        item: r.item, qty, unit: r.unit || 'قطعة', unitCost: unitCost || total / qty, total,
+        paid: unpaid ? 'لا' : 'نعم', method: r.method || 'كاش', note: r.note || '', createdAt: new Date().toISOString() });
+      db.purchases.push(row);
+      if (r.addToStock && r.item) {
+        const ex = db.inventory.find(x => String(x.item).trim() === String(r.item).trim());
+        if (ex) { ex.qty = num(ex.qty) + qty; ex.updatedAt = today(); touch(ex); }
+        else db.inventory.push(touch({ id: newId(), item: r.item, unit: r.unit || 'قطعة', qty, minQty: 0, unitCost: unitCost || total / qty, supplier: r.supplier || '', updatedAt: today() }));
+      }
+      let debt = null;
+      if (unpaid && String(r.supplier || '').trim()) {
+        debt = touch({ id: newId(), type: 'supplier', party: r.supplier, phone: '', desc: r.item + (r.category ? ' · ' + r.category : ''),
+          amount: total, date: row.date, dueDate: r.dueDate || '', note: r.note || '', payments: [], purchaseId: row.id, createdAt: new Date().toISOString() });
+        db.debts.push(debt);
+      }
+      afterWrite(); return { row, debt };
+    }
+    case 'addPayment': {
+      const r = p.row || {}; const amount = num(r.amount);
+      if (!r.type) throw new Error(t('type'));
+      if (amount <= 0) throw new Error(t('amount'));
+      const row = touch({ id: newId(), date: r.date || today(), type: r.type, payee: r.payee || '', amount, method: r.method || 'كاش', note: r.note || '', createdAt: new Date().toISOString() });
+      db.payments.push(row); afterWrite(); return { row };
+    }
+    case 'addSalary': {
+      const r = p.row || {}; const base = num(r.base), bonus = num(r.bonus), deduction = num(r.deduction);
+      const net = num(r.net) || base + bonus - deduction;
+      if (!r.employee) throw new Error(t('employee'));
+      if (net <= 0) throw new Error(t('amount'));
+      const row = touch({ id: newId(), month: r.month || today().slice(0, 7), employee: r.employee, base, bonus, deduction, net,
+        status: r.status === 'مستحق' ? 'مستحق' : 'مدفوع', paidDate: r.status === 'مستحق' ? '' : (r.paidDate || today()), note: r.note || '', createdAt: new Date().toISOString() });
+      db.salaries.push(row); afterWrite(); return { row };
+    }
+    case 'addItem': {
+      const r = p.row || {}; if (!r.item) throw new Error(t('item'));
+      const row = touch({ id: newId(), item: r.item, unit: r.unit || 'قطعة', qty: num(r.qty), minQty: num(r.minQty), unitCost: num(r.unitCost), supplier: r.supplier || '', note: r.note || '', updatedAt: today() });
+      db.inventory.push(row); afterWrite(); return { row };
+    }
+    case 'updateItem': {
+      const row = db.inventory.find(x => String(x.id) === String(p.id)); if (!row) throw new Error('—');
+      ['item', 'unit', 'supplier', 'note'].forEach(k => { if (p[k] !== undefined) row[k] = p[k]; });
+      ['qty', 'minQty', 'unitCost'].forEach(k => { if (p[k] !== undefined) row[k] = num(p[k]); });
+      row.updatedAt = today(); touch(row); afterWrite(); return { row };
+    }
+    case 'addDebt': {
+      const r = p.row || {};
+      if (!String(r.party || '').trim()) throw new Error(t('party'));
+      if (num(r.amount) <= 0) throw new Error(t('amount'));
+      const row = touch({ id: newId(), type: r.type === 'customer' ? 'customer' : 'supplier', party: r.party, phone: r.phone || '',
+        desc: r.desc || '', amount: num(r.amount), date: r.date || today(), dueDate: r.dueDate || '', note: r.note || '', payments: [], createdAt: new Date().toISOString() });
+      db.debts.push(row); afterWrite(); return { row };
+    }
+    case 'addDebtPayment': {
+      const d = db.debts.find(x => String(x.id) === String(p.id)); if (!d) throw new Error('—');
+      const amount = num(p.amount);
+      if (amount <= 0) throw new Error(t('amount'));
+      const pay = { id: newId(), date: p.date || today(), amount, method: p.method || 'كاش', note: p.note || '' };
+      d.payments = (d.payments || []).concat([pay]); touch(d);
+      afterWrite(); return { row: d, payment: pay };
+    }
+    case 'addCount': {
+      const r = p.row || {};
+      const lines = (r.lines || []).filter(l => l && l.itemId && l.counted !== '' && l.counted !== null && l.counted !== undefined).map(l => ({
+        itemId: l.itemId, name: l.name, unit: l.unit || '', sysQty: num(l.sysQty), counted: num(l.counted),
+        diff: num(l.counted) - num(l.sysQty), cost: num(l.cost)
+      }));
+      if (!lines.length) throw new Error(t('counted'));
+      lines.forEach(l => {
+        const it = db.inventory.find(x => String(x.id) === String(l.itemId));
+        if (it) { it.qty = l.counted; it.updatedAt = r.date || today(); touch(it); }
+      });
+      const diffValue = lines.reduce((a, l) => a + l.diff * (l.cost || 0), 0);
+      const row = touch({ id: newId(), date: r.date || today(), time: nowTime(), note: r.note || '',
+        lines, diffValue, counted: lines.length, diffCount: lines.filter(l => l.diff !== 0).length, createdAt: new Date().toISOString() });
+      db.counts.push(row); afterWrite(); return { row };
+    }
+    case 'updateRow': {
+      const table = p.table;
+      if (LIST_KEYS.indexOf(table) < 0 || table === 'counts') throw new Error('—');
+      const row = db[table].find(x => String(x.id) === String((p.row || {}).id)); if (!row) throw new Error('—');
+      Object.keys(p.row || {}).forEach(k => { if (k !== 'id') row[k] = p.row[k]; });
+      ['qty', 'unitCost', 'total', 'amount', 'base', 'bonus', 'deduction', 'net', 'hours', 'price'].forEach(k => { if (row[k] !== undefined) row[k] = num(row[k]); });
+      touch(row); afterWrite(); return { row };
+    }
+    case 'deleteRow': {
+      const table = p.table;
+      if (LIST_KEYS.indexOf(table) < 0) throw new Error('—');
+      db[table] = db[table].filter(x => String(x.id) !== String(p.id));
+      db.deleted[p.id] = Date.now();
+      afterWrite(); return { ok: true };
+    }
+    case 'saveSettings': {
+      Object.keys(p.settings || {}).forEach(k => { if (k in defaultSettings() || k === 'lang') db.settings[k] = p.settings[k]; });
+      touch(db.settings); afterWrite(); return { settings: db.settings };
+    }
+    case 'exportBackup': return { json: JSON.stringify(db) };
+    case 'importBackup': {
+      let d; try { d = JSON.parse(p.json); } catch (e) { throw new Error('—'); }
+      if (!d || !d.users) throw new Error('—');
+      S.db = d; saveLocal(); await0 = null; syncNow(true); return { ok: true };
+    }
+    default: throw new Error('طلب غير معروف: ' + action);
+  }
+}
+var await0 = null;
+function call(action, payload) {
+  return new Promise((resolve, reject) => {
+    try { resolve(localApi(action, payload || {})); }
+    catch (e) { reject(e instanceof Error ? e : new Error(String(e))); }
+  });
+}
+
+/* ================= navigation / shell ================= */
+const SECTIONS = [
+  { id: 'home', ic: '🏠', label: 'secHome', views: [] },
+  { id: 'customer', ic: '🙋', label: 'secCustomer', views: [
+    { id: 'sale', ic: '🧾' }, { id: 'debtsCust', ic: '💳' }, { id: 'customers', ic: '👤' }, { id: 'bookings', ic: '📅' }
+  ] },
+  { id: 'place', ic: '🏪', label: 'secPlace', views: [
+    { id: 'journal', ic: '📔' }, { id: 'counts', ic: '📋' }, { id: 'debtsSup', ic: '🧾' }, { id: 'inventory', ic: '🏷️' },
+    { id: 'purchases', ic: '📦' }, { id: 'payments', ic: '💸' }, { id: 'salaries', ic: '👥' }, { id: 'settings', ic: '⚙️' }
+  ] }
+];
+const VIEW_LABEL = { debtsCust: 'custDebts', debtsSup: 'supDebts' };
+function viewLabel(id) { return t(VIEW_LABEL[id] || id); }
+function sectionOf(view) {
+  const s = SECTIONS.find(x => x.views.some(v => v.id === view));
+  return s ? s.id : 'home';
+}
+function secViews(sec) { const s = SECTIONS.find(x => x.id === sec); return s ? s.views : []; }
+
+function renderShell() {
+  const sec = S.sec;
+  const cur = SECTIONS.find(x => x.id === sec) || SECTIONS[0];
+  const brand = (S.db && S.db.settings.cafeName || 'OVERMOOD');
+  $('#sideBrand').textContent = String(brand).toUpperCase();
+  $('#sideSub').textContent = t('sub');
+
+  $('#sideSec').innerHTML = SECTIONS.map(s =>
+    '<button data-sec="' + s.id + '" class="' + (sec === s.id ? 'on' : '') + '"><span>' + s.ic + '</span><span>' + t(s.label) + '</span></button>').join('');
+  $$('#sideSec [data-sec]').forEach(b => b.onclick = () => goSection(b.dataset.sec));
+
+  let nav = '';
+  if (sec === 'home') {
+    SECTIONS.filter(s => s.views.length).forEach(s => {
+      nav += '<div class="pill" style="margin:10px 0 4px">' + s.ic + ' ' + t(s.label) + '</div>';
+      nav += s.views.map(v => '<button data-go="' + v.id + '"><span class="ic">' + v.ic + '</span><span>' + viewLabel(v.id) + '</span></button>').join('');
+    });
+  } else {
+    nav = cur.views.map(v => '<button data-go="' + v.id + '" class="' + (S.view === v.id ? 'on' : '') + '"><span class="ic">' + v.ic + '</span><span>' + viewLabel(v.id) + '</span></button>').join('');
+  }
+  $('#sideNav').innerHTML = nav;
+  $$('#sideNav [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+  $('#secBar').innerHTML = SECTIONS.map(s =>
+    '<button data-sec="' + s.id + '" class="' + (sec === s.id ? 'on' : '') + '">' + s.ic + ' ' + t(s.label) + '</button>').join('');
+  $$('#secBar [data-sec]').forEach(b => b.onclick = () => goSection(b.dataset.sec));
+
+  const tabs = cur.views;
+  $('#tabs').innerHTML = tabs.length ? tabs.map(v =>
+    '<button data-go="' + v.id + '" class="' + (S.view === v.id ? 'on' : '') + '"><span class="ic">' + v.ic + '</span>' + viewLabel(v.id) + '</button>').join('') : '';
+  $('#tabs').style.display = tabs.length ? '' : 'none';
+  $$('#tabs [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+
+  $('#viewTitle').textContent = sec === 'home' ? String(brand).toUpperCase() : t(cur.label) + ' · ' + viewLabel(S.view);
+  $('#whoami').textContent = String(brand);
+}
+
+function goSection(sec) {
+  S.sec = sec;
+  if (sec === 'home') { go('home'); return; }
+  const vs = secViews(sec);
+  const keep = vs.find(v => v.id === S.view);
+  go(keep ? keep.id : vs[0].id);
+}
+function go(view) {
+  S.view = view;
+  S.sec = view === 'home' ? 'home' : sectionOf(view);
+  renderShell();
+  window.scrollTo(0, 0);
+  renderView();
+}
+function renderView() {
+  const map = {
+    home: renderHome, sale: renderSale, journal: renderJournal, counts: renderCounts,
+    debtsCust: () => renderDebts('customer'), debtsSup: () => renderDebts('supplier'),
+    inventory: renderInventory, purchases: renderPurchases, payments: renderPayments, salaries: renderSalaries,
+    customers: renderCustomers, bookings: renderBookings, settings: renderSettings
+  };
+  const fn = map[S.view] || renderHome;
+  $('#view').innerHTML = '<div class="empty">…</div>';
+  try { fn(); } catch (e) { $('#view').innerHTML = '<div class="card"><div class="err">' + esc(e.message) + '</div></div>'; }
+}
+
+/* ================= generic table ================= */
+function tableOrCards(rows, headers, emptyMsg) {
+  if (!rows.length) return '<div class="empty">' + esc(emptyMsg || t('none')) + '</div>';
+  const cards = '<div class="only-sm list">' + rows.map(r =>
+    '<div class="item"><div class="ic">' + (r.ic || '•') + '</div><div class="grow"><div class="nm">' + r.title + '</div>' +
+    '<div class="mt">' + (r.sub || '') + '</div></div><div style="text-align:end">' + (r.amt ? '<div class="amt ' + (r.cls || '') + '">' + r.amt + '</div>' : '') +
+    (r.actions || '') + '</div></div>').join('') + '</div>';
+  const table = '<div class="only-lg tbwrap"><table class="tb"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + r.cells.map((c, i) => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  return cards + table;
+}
+
+/* ================= home ================= */
+function renderHome() {
+  const d = dashboardData();
+  const j = d.journal;
+  const alerts = [];
+  if (d.supDebt.overdue || d.custDebt.overdue) alerts.push('<div class="item"><div class="ic">⏰</div><div class="grow"><div class="nm">' + t('overdueCount') +
+    ' (' + (d.supDebt.overdue + d.custDebt.overdue) + ')</div><div class="mt">' + t('supDebts') + ' ' + d.supDebt.overdue + ' · ' + t('custDebts') + ' ' + d.custDebt.overdue + '</div></div></div>');
+  if (d.lowStock.length) alerts.push('<div class="item"><div class="ic">⚠️</div><div class="grow"><div class="nm">' + t('lowStock') + ' (' + d.lowStock.length + ')</div><div class="mt">' + esc(d.lowStock.slice(0, 3).map(x => x.item).join('، ')) + '</div></div></div>');
+  if (d.totals.dueSalaries > 0) alerts.push('<div class="item"><div class="ic">👥</div><div class="grow"><div class="nm">' + t('dueSal') + '</div><div class="mt">' + money(d.totals.dueSalaries) + '</div></div></div>');
+  if (d.todayBookings > 0) alerts.push('<div class="item"><div class="ic">📅</div><div class="grow"><div class="nm">' + t('bookingsToday') + '</div><div class="mt">' + d.todayBookings + '</div></div></div>');
+
+  const recent = d.recent.length ? d.recent.map(r =>
+    '<div class="item"><div class="ic">' + (r.dir === 'in' ? '⬆️' : r.dir === 'credit' ? '🕓' : '⬇️') + '</div><div class="grow"><div class="nm">' + esc(r.label || r.kind) +
+    '</div><div class="mt">' + esc(r.kind) + ' · ' + d2(r.date) + '</div></div><div class="amt ' + (r.dir === 'in' ? 'in' : 'out') + '">' +
+    (r.dir === 'in' ? '+' : r.dir === 'credit' ? '' : '−') + money(r.amount) + '</div></div>').join('') : '<div class="empty">' + t('none') + '</div>';
+
+  const months = d.months.length ? '<table class="tb"><thead><tr><th>' + t('month') + '</th><th>' + t('sale') + '</th><th>' + t('purchases') + '</th><th>' + t('net') + '</th></tr></thead><tbody>' +
+    d.months.map(x => '<tr><td>' + x.month + '</td><td>' + money(x.sales) + '</td><td>' + money(x.purchases + x.payments + x.salaries) +
+    '</td><td style="color:' + (x.net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + money(x.net) + '</td></tr>').join('') + '</tbody></table>' : '<div class="empty">' + t('none') + '</div>';
+
+  $('#view').innerHTML =
+    '<div class="card hero"><div class="between"><div><div class="tiny muted">' + t('dayNet') + ' · ' + d2(d.today) + '</div><div class="v ' + (j.net >= 0 ? 'green' : 'red') + '">' + money(j.net) + '</div></div>' +
+    '<div class="center"><div class="tiny muted">' + t('balance') + '</div><div class="v ' + (d.balance >= 0 ? 'green' : 'red') + '">' + money(d.balance) + '</div></div></div></div>' +
+
+    '<div class="secHero">' +
+    '<button class="card sc" data-secgo="customer"><div class="h"><b>🙋 ' + t('secCustomer') + '</b><span class="badge info">' + t('goTo') + ' ›</span></div>' +
+    '<div class="tiny muted" style="margin-bottom:8px">' + t('custSectionHint') + '</div>' +
+    '<div class="grid2"><div class="stat"><div class="k">' + t('todayAmount') + '</div><div class="v green" style="font-size:16px">' + money(j.salesTotal) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('todayOrders') + '</div><div class="v" style="font-size:16px">' + j.orders + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('customerOwed') + '</div><div class="v amber" style="font-size:16px">' + money(d.custDebt.remaining) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('unpaidOrders') + '</div><div class="v" style="font-size:16px">' + d.custDebt.count + '</div></div></div></button>' +
+
+    '<button class="card sc" data-secgo="place"><div class="h"><b>🏪 ' + t('secPlace') + '</b><span class="badge info">' + t('goTo') + ' ›</span></div>' +
+    '<div class="tiny muted" style="margin-bottom:8px">' + t('placeSectionHint') + '</div>' +
+    '<div class="grid2"><div class="stat"><div class="k">' + t('cashOut') + '</div><div class="v red" style="font-size:16px">' + money(j.cashOut) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('supplierOwed') + '</div><div class="v amber" style="font-size:16px">' + money(d.supDebt.remaining) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('lowStock') + '</div><div class="v ' + (d.lowStock.length ? 'red' : 'green') + '" style="font-size:16px">' + d.lowStock.length + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('lastCount') + '</div><div class="v" style="font-size:16px">' + (d.lastCount ? d2(d.lastCount.date) : '—') + '</div></div></div></button>' +
+    '</div>' +
+
+    '<div class="dashStats" style="margin-top:12px">' +
+    '<div class="stat"><div class="k">' + t('salesMonth') + '</div><div class="v green">' + money(d.month.sales) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('purchasesMonth') + '</div><div class="v amber">' + money(d.month.purchases) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('paymentsMonth') + '</div><div class="v">' + money(d.month.payments) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('monthNet') + '</div><div class="v ' + (d.month.net >= 0 ? 'green' : 'red') + '">' + money(d.month.net) + '</div></div>' +
+    '</div>' +
+
+    '<div class="cols2" style="margin-top:12px">' +
+    (alerts.length ? '<div class="card"><h3>' + t('alerts') + '</h3><div class="list">' + alerts.join('') + '</div></div>' : '<div></div>') +
+    '<div class="card"><h3>' + t('recent') + '</h3><div class="list">' + recent + '</div></div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:12px"><h3>' + t('months') + '</h3><div class="tbwrap">' + months + '</div></div>';
+
+  $$('#view [data-secgo]').forEach(b => b.onclick = () => goSection(b.dataset.secgo));
+}
+
+/* ================= order entry (customer section) ================= */
+function renderSale() {
+  const st = S.db.settings;
+  if (!S.saleDraft) S.saleDraft = { table: '', payMethod: st.payMethods[0] || '', customerId: '', customerName: '', discountType: 'flat', discountValue: 0, note: '', kind: 'sale', credit: false };
+  const d = S.saleDraft;
+  const tot = cartTotal();
+  const cats = [];
+  st.menu.forEach(i => { if (cats.indexOf(i.cat) < 0) cats.push(i.cat); });
+  if (S.menuCat && cats.indexOf(S.menuCat) < 0) S.menuCat = '';
+  const q = String(S.menuQ || '').trim().toLowerCase();
+  const menu = q ? st.menu.filter(i => String(i.name).toLowerCase().indexOf(q) >= 0) : st.menu.filter(i => !S.menuCat || i.cat === S.menuCat);
+
+  const cartHtml = S.cart.length ? S.cart.map((l, idx) =>
+    '<div class="cartLine"><div class="grow"><div class="nm">' + esc(l.name) + '</div><div class="mt">' + money(l.price) + ' × ' + l.qty + ' = ' + money(num(l.price) * num(l.qty)) + '</div></div>' +
+    '<div class="qty"><button class="qbtn" data-dec="' + idx + '">−</button><input class="qin" data-qty="' + idx + '" value="' + l.qty + '"><button class="qbtn" data-inc="' + idx + '">+</button></div>' +
+    '<button class="btn sm danger" data-rm="' + idx + '">✕</button></div>').join('') : '<div class="empty">' + t('emptyCart') + '</div>';
+
+  const custOpts = '<option value="">—</option>' + S.db.customers.map(c => '<option value="' + esc(c.id) + '"' + (d.customerId === c.id ? ' selected' : '') + '>' + esc(c.name) + (c.phone ? ' · ' + esc(c.phone) : '') + '</option>').join('');
+  const todayTotal = S.db.sales.filter(r => r.date === today()).reduce((a, r) => a + num(r.total), 0);
+
+  $('#view').innerHTML =
+  '<div class="saleGrid">' +
+    '<div>' +
+      '<div class="card"><div class="between"><h3>' + t('menu') + '</h3><span class="pill">' + t('todayAmount') + ': <b>' + money(todayTotal) + '</b></span></div>' +
+        '<div class="searchbar"><input id="mSearch" placeholder="' + t('search') + ' — ' + t('searchHint') + '" value="' + esc(S.menuQ || '') + '" autocomplete="off"></div>' +
+        '<div class="row wrap" style="overflow-x:auto;gap:6px;padding-bottom:6px">' +
+          '<button class="chip ' + (!S.menuCat && !q ? 'on' : '') + '" data-cat="">' + t('allItems') + '</button>' +
+          cats.map(c => '<button class="chip ' + (c === S.menuCat && !q ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
+        '<div class="menuGrid" style="margin-top:8px">' + (menu.length ? menu.map(i =>
+          '<button class="menuBtn" data-add-item="' + esc(i.name) + '"><div class="mn">' + esc(i.name) + '</div><div class="mp">' + (num(i.price) > 0 ? money(i.price) : '⚠ ' + (LANG === 'ar' ? 'السعر ناقص' : 'no price')) + '</div></button>').join('')
+          : '<div class="empty">' + t('none') + '</div>') + '</div></div>' +
+    '</div>' +
+    '<div class="sticky">' +
+      '<div class="card"><div class="between"><h3>' + t('cart') + '</h3><button class="btn sm ghost" id="repeatBtn">' + t('repeatLast') + '</button></div>' +
+        '<div id="cartBox">' + cartHtml + '</div>' +
+        '<div class="totalBar"><div class="between"><span class="muted">' + t('subtotal') + '</span><b>' + money(tot.sub) + '</b></div>' +
+        '<div class="between"><span class="muted">' + t('discount') + '</span><b style="color:#e9a08f">−' + money(tot.disc) + '</b></div>' +
+        '<div class="between" style="font-size:19px;margin-top:4px"><b>' + t('total') + '</b><b style="color:var(--accent)">' + money(tot.total) + '</b></div></div>' +
+        '<button class="btn" id="saveSale" style="margin-top:10px">' + t('saveSale') + ' · ' + money(tot.total) + '</button>' +
+        '<div class="tiny muted center" style="margin-top:6px"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> · ' + t('saveHint') + '</div></div>' +
+      '<div class="card"><h3>' + t('orderMeta') + '</h3>' +
+        '<div class="row"><div class="grow">' + field(t('table'), '<input id="f_table" value="' + esc(d.table) + '" inputmode="numeric" placeholder="1">') + '</div>' +
+        '<div class="grow">' + field(t('customer'), '<select id="f_cust">' + custOpts + '</select>') + '</div></div>' +
+        '<button class="btn sm ghost" id="newCustBtn" style="margin-bottom:10px">' + t('newCustomer') + '</button>' +
+        field(t('payMethod'), '<div class="row wrap" style="gap:6px">' + st.payMethods.map(p => '<button class="chip ' + (d.payMethod === p ? 'on' : '') + '" data-pay="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>') +
+        '<div class="row"><div class="grow">' + field(t('discount'), '<select id="f_dtype"><option value="flat"' + (d.discountType === 'flat' ? ' selected' : '') + '>' + t('flat') + '</option><option value="pct"' + (d.discountType === 'pct' ? ' selected' : '') + '>' + t('pct') + '</option></select>') + '</div>' +
+        '<div class="grow">' + field('&nbsp;', '<input id="f_dval" type="number" inputmode="decimal" value="' + num(d.discountValue) + '">') + '</div></div>' +
+        '<div class="row"><div class="grow">' + field(t('psHours'), '<input id="f_psh" type="number" inputmode="decimal" placeholder="0">') + '</div>' +
+        '<div class="grow">' + field('&nbsp;', '<button class="btn ghost" id="addPs">' + t('addPs') + ' · ' + money(st.psPrice) + '/h</button>') + '</div></div>' +
+        '<div class="row"><div class="grow">' + field(t('selectRoom'), '<select id="f_room"><option value="">' + t('noRoom') + '</option>' + st.rooms.map((r, i) => '<option value="' + i + '">' + esc(r.name) + ' · ' + money(r.price) + '/h</option>').join('') + '</select>') + '</div>' +
+        '<div class="grow">' + field(t('roomHours'), '<input id="f_rh" type="number" inputmode="decimal" placeholder="0">') + '</div></div>' +
+        '<button class="btn ghost" id="addRoom" style="margin-bottom:10px">' + t('addRoom') + '</button>' +
+        field(t('note'), '<input id="f_note" value="' + esc(d.note) + '">') +
+        (d.credit ? '<div class="badge warn" style="display:block;padding:8px;text-align:center">' + t('creditSale') + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  const addItem = name => {
+    const it = st.menu.find(x => x.name === name);
+    if (!it) return;
+    if (num(it.price) <= 0) toast(LANG === 'ar' ? 'الصنف ده سعره ناقص — كمّله من الإعدادات' : 'This item has no price yet — set it in Settings');
+    const line = S.cart.find(l => l.name === it.name && l.kind === 'item');
+    if (line) line.qty++;
+    else S.cart.push({ name: it.name, price: num(it.price), qty: 1, kind: 'item' });
+    S.menuQ = '';
+    renderSale();
+    const s = $('#mSearch'); if (s && window.innerWidth >= 960) s.focus();
+  };
+  $$('#view [data-cat]').forEach(b => b.onclick = () => { S.menuCat = b.dataset.cat; S.menuQ = ''; renderSale(); });
+  $$('#view [data-add-item]').forEach(b => b.onclick = () => addItem(b.dataset.addItem));
+  $$('#view [data-inc]').forEach(b => b.onclick = () => { S.cart[+b.dataset.inc].qty++; renderSale(); });
+  $$('#view [data-dec]').forEach(b => b.onclick = () => { const i = +b.dataset.dec; S.cart[i].qty--; if (S.cart[i].qty <= 0) S.cart.splice(i, 1); renderSale(); });
+  $$('#view [data-rm]').forEach(b => b.onclick = () => { S.cart.splice(+b.dataset.rm, 1); renderSale(); });
+  $$('#view [data-qty]').forEach(inp => inp.onchange = () => { const i = +inp.dataset.qty; const v = num(inp.value); if (v <= 0) S.cart.splice(i, 1); else S.cart[i].qty = v; renderSale(); });
+  $$('#view [data-pay]').forEach(b => b.onclick = () => {
+    S.saleDraft.payMethod = b.dataset.pay;
+    S.saleDraft.credit = b.dataset.pay === 'آجل';
+    renderSale();
+  });
+  const search = $('#mSearch');
+  if (search) {
+    search.oninput = e => { S.menuQ = e.target.value; const pos = e.target.selectionStart; renderSale(); const s2 = $('#mSearch'); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (err) {} } };
+    search.onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const first = (q ? st.menu.filter(i => String(i.name).toLowerCase().indexOf(q) >= 0) : menu)[0];
+        if (first) addItem(first.name);
+      } else if (e.key === 'Escape') { S.menuQ = ''; renderSale(); }
+    };
+    if (window.innerWidth >= 960 && !S.cart.length) setTimeout(() => { const s3 = $('#mSearch'); if (s3 && !S.menuQ) s3.focus(); }, 60);
+  }
+  $('#f_table').oninput = e => { S.saleDraft.table = e.target.value; };
+  $('#f_cust').onchange = e => { S.saleDraft.customerId = e.target.value; const c = S.db.customers.find(x => x.id === e.target.value); S.saleDraft.customerName = c ? c.name : ''; };
+  $('#f_note').oninput = e => { S.saleDraft.note = e.target.value; };
+  $('#f_dtype').onchange = e => { S.saleDraft.discountType = e.target.value; renderSale(); };
+  $('#f_dval').onchange = e => { S.saleDraft.discountValue = num(e.target.value); renderSale(); };
+  $('#addPs').onclick = () => {
+    const h = num($('#f_psh').value);
+    if (h <= 0) { toast(t('psHours')); return; }
+    S.cart.push({ name: 'بلايستيشن ' + h + ' س', price: num(st.psPrice) * h, qty: 1, kind: 'ps' });
+    renderSale();
+  };
+  $('#addRoom').onclick = () => {
+    const idx = $('#f_room').value; const h = num($('#f_rh').value);
+    if (idx === '' || h <= 0) { toast(t('roomHours')); return; }
+    const room = st.rooms[+idx];
+    S.cart.push({ name: room.name + ' · ' + h + ' س', price: num(room.price) * h, qty: 1, kind: 'room' });
+    renderSale();
+  };
+  $('#newCustBtn').onclick = () => {
+    modal(t('newCustomer'), field(t('name'), '<input id="c_name">') + field(t('phone'), '<input id="c_phone" inputmode="tel">') +
+      '<button class="btn" id="c_save">' + t('save') + '</button>', () => {
+        $('#c_save').onclick = () => {
+          try {
+            const r = localApi('addCustomer', { row: { name: $('#c_name').value, phone: $('#c_phone').value } });
+            S.saleDraft.customerId = r.row.id; S.saleDraft.customerName = r.row.name;
+            closeModal(); toast(t('saved')); renderSale();
+          } catch (e) { toast(e.message); }
+        };
+      });
+  };
+  $('#repeatBtn').onclick = () => {
+    const last = S.db.sales.filter(s => s.items && s.items.length).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+    if (!last) { toast(t('none')); return; }
+    S.cart = last.items.map(i => Object.assign({}, i));
+    S.saleDraft.table = last.table || '';
+    toast(t('repeatLast'));
+    renderSale();
+  };
+  const doSave = () => {
+    const btn = $('#saveSale'); if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const tot2 = cartTotal();
+      const r = localApi('addSale', { row: { items: S.cart, table: S.saleDraft.table, payMethod: S.saleDraft.payMethod,
+        credit: S.saleDraft.credit, customerId: S.saleDraft.customerId, customerName: S.saleDraft.customerName,
+        discountType: S.saleDraft.discountType, discountValue: S.saleDraft.discountValue, note: S.saleDraft.note, kind: S.saleDraft.kind } });
+      S.cart = [];
+      S.saleDraft = { table: '', payMethod: S.db.settings.payMethods[0] || '', customerId: '', customerName: '', discountType: 'flat', discountValue: 0, note: '', kind: 'sale', credit: false };
+      toast(t('saved') + ' · ' + money(tot2.total) + (r.debt ? ' · ' + t('credit') : ''));
+      renderSale();
+      setSync('busy'); syncNow(true);
+    } catch (e) { btn.disabled = false; toast(e.message); }
+  };
+  $('#saveSale').onclick = doSave;
+  if (!S.saleKeys) {
+    S.saleKeys = true;
+    document.addEventListener('keydown', e => {
+      if (S.view !== 'sale') return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doSave(); }
+    });
+  }
+}
+function cartTotal() {
+  const sub = S.cart.reduce((a, l) => a + num(l.price) * num(l.qty), 0);
+  const d = S.saleDraft || {};
+  let disc = 0;
+  if (d.discountType === 'pct') disc = sub * num(d.discountValue) / 100;
+  else disc = num(d.discountValue);
+  disc = Math.min(disc, sub);
+  return { sub, disc, total: sub - disc };
+}
+
+/* ================= daily journal (place section) ================= */
+function renderJournal() {
+  const day = S.journalDay || today();
+  const j = journalData(day);
+  const weekRows = j.week.map(w => ({
+    cells: [d2(w.day), money(w.sales), money(w.out), '<b style="color:' + (w.net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + money(w.net) + '</b>'],
+    ic: '📔', title: d2(w.day), sub: t('sale') + ' ' + money(w.sales) + ' · ' + t('cashOut') + ' ' + money(w.out),
+    amt: money(w.net), cls: w.net >= 0 ? 'in' : 'out', actions: ''
+  }));
+  const moves = j.moves.length ? j.moves.map(m => ({
+    cells: [esc(m.time || '—'), esc(m.kind), esc(m.label), '<b class="' + (m.dir === 'in' ? '' : '') + '" style="color:' + (m.dir === 'in' ? 'var(--green)' : m.dir === 'credit' ? 'var(--muted)' : 'var(--red)') + '">' + (m.dir === 'in' ? '+' : m.dir === 'credit' ? '' : '−') + money(m.amount) + '</b>'],
+    ic: m.dir === 'in' ? '⬆️' : m.dir === 'credit' ? '🕓' : '⬇️', title: esc(m.label), sub: esc(m.kind) + (m.time ? ' · ' + esc(m.time) : ''),
+    amt: (m.dir === 'in' ? '+' : m.dir === 'credit' ? '' : '−') + money(m.amount), cls: m.dir === 'in' ? 'in' : 'out', actions: ''
+  })) : [];
+  const methods = Object.keys(j.byMethod).map(k => '<div class="between"><span class="muted">' + esc(k) + '</span><b>' + money(j.byMethod[k]) + '</b></div>').join('');
+
+  $('#view').innerHTML =
+  '<div class="card"><div class="between"><h3>' + t('dayJournal') + '</h3>' +
+    '<input id="jDay" type="date" value="' + day + '" style="padding:9px 11px;border-radius:11px;background:#15110e;border:1px solid var(--line);color:var(--txt)"></div>' +
+    '<div class="grid2" style="margin-top:6px">' +
+      '<div class="stat"><div class="k">' + t('cashIn') + '</div><div class="v green">' + money(j.cashIn) + '</div></div>' +
+      '<div class="stat"><div class="k">' + t('cashOut') + '</div><div class="v red">' + money(j.cashOut) + '</div></div>' +
+    '</div>' +
+    '<div class="stat" style="margin-top:10px"><div class="k">' + t('dayNet') + '</div><div class="v ' + (j.net >= 0 ? 'green' : 'red') + '">' + money(j.net) + '</div></div>' +
+  '</div>' +
+
+  '<div class="cols2">' +
+    '<div class="card"><h3>' + t('cashIn') + '</h3><div class="list">' +
+      '<div class="between"><span class="muted">' + t('cashSales') + '</span><b>' + money(j.cashSalesTotal) + '</b></div>' +
+      '<div class="between"><span class="muted">' + t('custPaid') + '</span><b>' + money(j.custPaid) + '</b></div>' +
+      '<div class="between" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><b>' + t('cashIn') + '</b><b class="v green" style="font-size:15px">' + money(j.cashIn) + '</b></div>' +
+    '</div></div>' +
+    '<div class="card"><h3>' + t('cashOut') + '</h3><div class="list">' +
+      '<div class="between"><span class="muted">' + t('cashPurchases') + '</span><b>' + money(j.cashPurchTotal) + '</b></div>' +
+      '<div class="between"><span class="muted">' + t('expensesPaid') + '</span><b>' + money(j.paymentsTotal) + '</b></div>' +
+      '<div class="between"><span class="muted">' + t('salariesPaid') + '</span><b>' + money(j.salariesTotal) + '</b></div>' +
+      '<div class="between"><span class="muted">' + t('suppPaid') + '</span><b>' + money(j.suppPaid) + '</b></div>' +
+      '<div class="between" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--line)"><b>' + t('cashOut') + '</b><b class="v red" style="font-size:15px">' + money(j.cashOut) + '</b></div>' +
+    '</div></div>' +
+  '</div>' +
+
+  '<div class="cols2" style="margin-top:12px">' +
+    '<div class="card"><h3>' + t('credit') + ' · ' + t('newDebtToday') + '</h3><div class="list">' +
+      '<div class="between"><span class="muted">' + t('creditSales') + '</span><b>' + money(j.creditSalesTotal) + '</b></div>' +
+      '<div class="between"><span class="muted">' + t('creditPurchases') + '</span><b>' + money(j.creditPurchTotal) + '</b></div>' +
+    '</div></div>' +
+    '<div class="card"><h3>' + t('sale') + ' · ' + t('payMethod') + '</h3><div class="list">' + (methods || '<div class="empty">' + t('none') + '</div>') + '</div></div>' +
+  '</div>' +
+
+  '<div class="card" style="margin-top:12px"><h3>' + t('movements') + '</h3>' +
+    tableOrCards(moves, [t('time'), t('type'), t('desc'), t('amount')], t('noMovements')) + '</div>' +
+
+  '<div class="card"><h3>' + t('week') + '</h3>' + tableOrCards(weekRows, [t('day'), t('sale'), t('cashOut'), t('dayNet')]) + '</div>';
+
+  $('#jDay').onchange = e => { S.journalDay = e.target.value || today(); renderJournal(); };
+}
+
+/* ================= stock count (place section) ================= */
+function renderCounts() {
+  const inv = S.db.inventory.slice().sort((a, b) => String(a.item).localeCompare(String(b.item)));
+  const counts = S.db.counts.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || num(b._ts) - num(a._ts));
+  if (!inv.length) {
+    $('#view').innerHTML = '<div class="card"><h3>' + t('counts') + '</h3><div class="empty">' + t('noInventory') + '</div>' +
+      '<button class="btn" id="goInv">' + t('inventory') + '</button></div>';
+    $('#goInv').onclick = () => go('inventory');
+    return;
+  }
+  if (!S.countDraft || S.countDraft._stamp !== S.db.inventory.length + ':' + today()) {
+    S.countDraft = { _stamp: S.db.inventory.length + ':' + today(), date: today(), note: '', vals: {} };
+  }
+  const cd = S.countDraft;
+  const rows = inv.map(it => {
+    const v = cd.vals[it.id];
+    const has = v !== undefined && v !== '';
+    const diff = has ? num(v) - num(it.qty) : 0;
+    const cost = num(it.unitCost);
+    return '<div class="countRow"><div class="grow"><div class="cn">' + esc(it.item) + '</div><div class="mt muted tiny">' +
+      t('sysQty') + ': ' + num(it.qty) + ' ' + esc(it.unit || '') + (cost ? ' · ' + money(cost) + '/' + esc(it.unit || '') : '') + '</div></div>' +
+      '<input data-count="' + esc(it.id) + '" type="number" inputmode="decimal" placeholder="—" value="' + (has ? esc(v) : '') + '">' +
+      '<div class="df" style="color:' + (has ? (diff === 0 ? 'var(--muted)' : diff > 0 ? 'var(--green)' : 'var(--red)') : 'var(--muted)') + '">' +
+      (has ? (diff > 0 ? '+' : '') + diff : '—') + (has && cost ? '<div class="tiny">' + money(diff * cost) + '</div>' : '') + '</div></div>';
+  }).join('');
+
+  const entered = Object.keys(cd.vals).filter(k => cd.vals[k] !== '' && cd.vals[k] !== undefined);
+  const diffVal = entered.reduce((a, k) => { const it = inv.find(x => x.id === k); if (!it) return a; return a + (num(cd.vals[k]) - num(it.qty)) * num(it.unitCost); }, 0);
+  const diffCnt = entered.filter(k => { const it = inv.find(x => x.id === k); return it && num(cd.vals[k]) !== num(it.qty); }).length;
+
+  const histRows = counts.map(c => ({
+    cells: [d2(c.date) + (c.time ? ' ' + esc(c.time) : ''), String(num(c.counted)), String(num(c.diffCount)),
+      '<b style="color:' + (num(c.diffValue) >= 0 ? 'var(--green)' : 'var(--red)') + '">' + money(c.diffValue) + '</b>', esc(c.note || '')],
+    ic: '📋', title: d2(c.date), sub: t('countedItems') + ' ' + num(c.counted) + ' · ' + t('diffItems') + ' ' + num(c.diffCount),
+    amt: money(c.diffValue), cls: num(c.diffValue) >= 0 ? 'in' : 'out',
+    actions: '<button class="btn sm danger" data-del="counts|' + esc(c.id) + '">✕</button>'
+  }));
+
+  $('#view').innerHTML =
+  '<div class="card"><div class="between"><h3>' + t('counts') + '</h3>' +
+    '<input id="cDate" type="date" value="' + cd.date + '" style="padding:9px 11px;border-radius:11px;background:#15110e;border:1px solid var(--line);color:var(--txt)"></div>' +
+    '<div class="tiny muted" style="margin-bottom:8px">' + t('countMode') + '</div>' +
+    '<div class="grid3"><div class="stat"><div class="k">' + t('totalItems') + '</div><div class="v" style="font-size:16px">' + inv.length + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('countedItems') + '</div><div class="v" style="font-size:16px">' + entered.length + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('diffValue') + '</div><div class="v ' + (diffVal >= 0 ? 'green' : 'red') + '" style="font-size:16px">' + money(diffVal) + '</div></div></div>' +
+    '<div class="countGrid" style="margin-top:10px">' + rows + '</div>' +
+    '<div class="field" style="margin-top:10px"><label>' + t('countNote') + '</label><input id="cNote" value="' + esc(cd.note || '') + '"></div>' +
+    '<button class="btn" id="saveCount">' + t('countSave') + ' · ' + t('diffItems') + ' ' + diffCnt + '</button>' +
+  '</div>' +
+  '<div class="card"><h3>' + t('countHistory') + '</h3>' + tableOrCards(histRows, [t('date'), t('countedItems'), t('diffItems'), t('diffValue'), t('note')]) + '</div>';
+
+  $$('#view [data-count]').forEach(inp => {
+    inp.oninput = () => {
+      S.countDraft.vals[inp.dataset.count] = inp.value;
+      const it = inv.find(x => x.id === inp.dataset.count);
+      const has = inp.value !== '';
+      const diff = has ? num(inp.value) - num(it.qty) : 0;
+      const df = inp.parentElement.querySelector('.df');
+      if (df) {
+        df.style.color = has ? (diff === 0 ? 'var(--muted)' : diff > 0 ? 'var(--green)' : 'var(--red)') : 'var(--muted)';
+        df.innerHTML = has ? (diff > 0 ? '+' : '') + diff + (num(it.unitCost) ? '<div class="tiny">' + money(diff * num(it.unitCost)) + '</div>' : '') : '—';
+      }
+      const en = Object.keys(S.countDraft.vals).filter(k => S.countDraft.vals[k] !== '' && S.countDraft.vals[k] !== undefined);
+      const dv = en.reduce((a, k) => { const x = inv.find(y => y.id === k); return a + (num(S.countDraft.vals[k]) - num(x.qty)) * num(x.unitCost); }, 0);
+      const dc = en.filter(k => { const x = inv.find(y => y.id === k); return x && num(S.countDraft.vals[k]) !== num(x.qty); }).length;
+      const st = $$('#view .stat .v'); if (st[1]) st[1].textContent = en.length; if (st[2]) { st[2].textContent = money(dv); st[2].className = 'v ' + (dv >= 0 ? 'green' : 'red'); }
+      const sc = $('#saveCount'); if (sc) sc.textContent = t('countSave') + ' · ' + t('diffItems') + ' ' + dc;
+    };
+    inp.onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const all = $$('#view [data-count]');
+        const i = all.indexOf(inp);
+        if (all[i + 1]) all[i + 1].focus();
+        else $('#saveCount').focus();
+      }
+    };
+  });
+  $('#cDate').onchange = e => { S.countDraft.date = e.target.value || today(); };
+  $('#cNote').oninput = e => { S.countDraft.note = e.target.value; };
+  $('#saveCount').onclick = () => {
+    const lines = inv.map(it => ({ itemId: it.id, name: it.item, unit: it.unit, sysQty: it.qty, counted: cd.vals[it.id], cost: it.unitCost }))
+      .filter(l => l.counted !== '' && l.counted !== undefined);
+    try {
+      const r = localApi('addCount', { row: { date: cd.date || today(), note: cd.note, lines } });
+      S.countDraft = null;
+      toast(t('countDone') + ' · ' + money(r.row.diffValue));
+      renderCounts();
+      syncNow(true);
+    } catch (e) { toast(e.message); }
+  };
+  bindDeletes();
+}
+
+/* ================= debts ================= */
+function bindDeletes() {
+  $$('#view [data-del]').forEach(b => b.onclick = () => {
+    const [table, id] = b.dataset.del.split('|');
+    if (!confirm(LANG === 'ar' ? 'متأكد إنك عايز تحذف؟' : 'Delete this?')) return;
+    try { localApi('deleteRow', { table, id }); toast(t('saved')); renderView(); syncNow(true); }
+    catch (e) { toast(e.message); }
+  });
+}
+function openDebtModal(type) {
+  modal(type === 'customer' ? t('customerDebt') : t('supplierDebt'),
+    field(t('party'), '<input id="d_party">') +
+    field(t('desc'), '<input id="d_desc">') +
+    '<div class="row"><div class="grow">' + field(t('amount'), '<input id="d_amount" type="number" inputmode="decimal">') + '</div>' +
+    '<div class="grow">' + field(t('dueDate'), input('d_due', 'date')) + '</div></div>' +
+    '<div class="row"><div class="grow">' + field(t('date'), input('d_date', 'date', today())) + '</div>' +
+    '<div class="grow">' + field(t('phone'), '<input id="d_phone" inputmode="tel">') + '</div></div>' +
+    '<button class="btn" id="d_save">' + t('save') + '</button>', () => {
+      $('#d_save').onclick = () => {
+        try {
+          localApi('addDebt', { row: { type, party: $('#d_party').value, desc: $('#d_desc').value, amount: $('#d_amount').value,
+            dueDate: $('#d_due').value, date: $('#d_date').value, phone: $('#d_phone').value } });
+          closeModal(); toast(t('debtAdded')); renderDebts(type); syncNow(true);
+        } catch (e) { toast(e.message); }
+      };
+    });
+}
+function openDebtPay(debt) {
+  const rem = debtRemaining(debt);
+  modal(t('debtPayment') + ' — ' + debt.party,
+    '<div class="tiny muted" style="margin-bottom:10px">' + t('remaining') + ': <b>' + money(rem) + '</b></div>' +
+    '<div class="row"><div class="grow">' + field(t('payNow'), '<input id="dp_amount" type="number" inputmode="decimal" value="' + rem + '">') + '</div>' +
+    '<div class="grow">' + field(t('date'), input('dp_date', 'date', today())) + '</div></div>' +
+    field(t('payMethod'), '<select id="dp_method">' + S.db.settings.payMethods.filter(m => m !== 'آجل').map(m => '<option>' + esc(m) + '</option>').join('') + '</select>') +
+    field(t('note'), '<input id="dp_note">') +
+    '<button class="btn" id="dp_save">' + t('save') + '</button>', () => {
+      $('#dp_save').onclick = () => {
+        try {
+          localApi('addDebtPayment', { id: debt.id, amount: $('#dp_amount').value, date: $('#dp_date').value, method: $('#dp_method').value, note: $('#dp_note').value });
+          closeModal(); toast(t('payAdded')); renderDebts(debt.type); syncNow(true);
+        } catch (e) { toast(e.message); }
+      };
+    });
+}
+function renderDebts(type) {
+  const all = S.db.debts.filter(d => d.type === type);
+  const st = debtStats(type);
+  const open = all.filter(d => debtRemaining(d) > 0.01).sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')));
+  const done = all.filter(d => debtRemaining(d) <= 0.01);
+  const rowsFor = list => list.map(d => {
+    const rem = debtRemaining(d);
+    const stt = debtStatus(d);
+    const paid = (d.payments || []).reduce((a, p) => a + num(p.amount), 0);
+    return {
+      cells: [esc(d.party) + (d.phone ? '<div class="tiny muted">' + esc(d.phone) + '</div>' : ''),
+        esc(d.desc || '') + '<div class="tiny muted">' + d2(d.date) + '</div>',
+        money(d.amount), money(paid), '<b>' + money(rem) + '</b>',
+        d.dueDate ? d2(d.dueDate) : '—',
+        '<span class="badge ' + stt.k + '">' + stt.label + '</span>',
+        rem > 0.01 ? '<button class="btn sm ghost" data-pay-debt="' + esc(d.id) + '">' + (type === 'customer' ? t('collect') : t('payDebt')) + '</button>' : '' +
+          ' <button class="btn sm danger" data-del="debts|' + esc(d.id) + '">✕</button>'],
+      ic: type === 'customer' ? '💳' : '🧾', title: esc(d.party), sub: esc(d.desc || '') + ' · ' + (d.dueDate ? t('dueDate') + ' ' + d2(d.dueDate) : ''),
+      amt: money(rem), cls: 'out',
+      actions: (rem > 0.01 ? '<button class="btn sm ghost" data-pay-debt="' + esc(d.id) + '">' + (type === 'customer' ? t('collect') : t('payDebt')) + '</button> ' : '') +
+        '<button class="btn sm danger" data-del="debts|' + esc(d.id) + '">✕</button>'
+    };
+  });
+  const headers = [t('party'), t('desc'), t('totalDebt'), t('paid'), t('remaining'), t('dueDate'), t('status'), ''];
+
+  $('#view').innerHTML =
+  '<div class="grid3"><div class="stat"><div class="k">' + (type === 'customer' ? t('customerOwed') : t('supplierOwed')) + '</div><div class="v amber">' + money(st.remaining) + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('open') + '</div><div class="v">' + st.count + '</div></div>' +
+    '<div class="stat"><div class="k">' + t('overdue') + '</div><div class="v ' + (st.overdue ? 'red' : 'green') + '">' + st.overdue + '</div></div></div>' +
+  '<div class="card" style="margin-top:12px"><div class="between"><h3>' + (type === 'customer' ? t('custDebts') : t('supDebts')) + '</h3>' +
+    '<button class="btn sm" id="addDebt">+ ' + t('newDebt') + '</button></div>' +
+    tableOrCards(rowsFor(open), headers, t('noDebts')) + '</div>' +
+  (done.length ? '<div class="card"><h3>' + t('settled') + ' (' + done.length + ')</h3>' + tableOrCards(rowsFor(done), headers) + '</div>' : '');
+
+  $('#addDebt').onclick = () => openDebtModal(type);
+  $$('#view [data-pay-debt]').forEach(b => b.onclick = () => {
+    const d = S.db.debts.find(x => String(x.id) === String(b.dataset.payDebt));
+    if (d) openDebtPay(d);
+  });
+  bindDeletes();
+}
+
+/* ================= list views ================= */
+function renderPurchases() {
+  const rows = S.db.purchases.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const total = rows.reduce((a, x) => a + num(x.total), 0);
+  const unpaid = rows.filter(x => String(x.paid) === 'لا').reduce((a, x) => a + num(x.total), 0);
+  const r = rows.map(x => ({
+    cells: [d2(x.date), esc(x.item) + '<div class="tiny muted">' + esc(x.qty) + ' ' + esc(x.unit || '') + '</div>', esc(x.supplier || '—'),
+      esc(x.category || ''), money(x.total), String(x.paid) === 'لا' ? '<span class="badge warn">' + t('credit') + '</span>' : '<span class="badge ok">' + t('paid') + '</span>',
+      '<button class="btn sm danger" data-del="purchases|' + esc(x.id) + '">✕</button>'],
+    ic: '📦', title: esc(x.item) + ' ×' + esc(x.qty), sub: d2(x.date) + ' · ' + esc(x.supplier || x.category || ''),
+    amt: money(x.total), cls: 'out', actions: '<button class="btn sm danger" data-del="purchases|' + esc(x.id) + '">✕</button>'
+  }));
+  $('#view').innerHTML =
+  '<div class="grid2"><div class="stat"><div class="k">' + t('purchases') + '</div><div class="v amber">' + money(total) + '</div></div>' +
+  '<div class="stat"><div class="k">' + t('creditPurchases') + '</div><div class="v ' + (unpaid ? 'red' : 'green') + '">' + money(unpaid) + '</div></div></div>' +
+  '<div class="card" style="margin-top:12px"><div class="between"><h3>' + t('purchases') + '</h3><button class="btn sm" id="addBtn">+ ' + t('add') + '</button></div>' +
+  tableOrCards(r, [t('date'), t('item'), t('supplier'), t('category'), t('total'), t('status'), '']) + '</div>';
+  $('#addBtn').onclick = openPurchase;
+  bindDeletes();
+}
+function renderPayments() {
+  const rows = S.db.payments.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const total = rows.reduce((a, x) => a + num(x.amount), 0);
+  const r = rows.map(x => ({
+    cells: [d2(x.date), esc(x.type), esc(x.payee || '—'), esc(x.method || ''), money(x.amount), '<button class="btn sm danger" data-del="payments|' + esc(x.id) + '">✕</button>'],
+    ic: '💸', title: esc(x.type) + (x.payee ? ' — ' + esc(x.payee) : ''), sub: d2(x.date) + ' · ' + esc(x.method || ''),
+    amt: money(x.amount), cls: 'out', actions: '<button class="btn sm danger" data-del="payments|' + esc(x.id) + '">✕</button>'
+  }));
+  $('#view').innerHTML = '<div class="stat"><div class="k">' + t('payments') + '</div><div class="v">' + money(total) + '</div></div>' +
+  '<div class="card" style="margin-top:12px"><div class="between"><h3>' + t('payments') + '</h3><button class="btn sm" id="addBtn">+ ' + t('add') + '</button></div>' +
+  tableOrCards(r, [t('date'), t('type'), t('supplier'), t('payMethod'), t('amount'), '']) + '</div>';
+  $('#addBtn').onclick = openPayment;
+  bindDeletes();
+}
+function renderSalaries() {
+  const rows = S.db.salaries.slice().sort((a, b) => String(b.month).localeCompare(String(a.month)));
+  const due = rows.filter(x => x.status === 'مستحق').reduce((a, x) => a + num(x.net), 0);
+  const r = rows.map(x => ({
+    cells: [esc(x.employee), esc(x.month), money(x.base), money(x.net), '<span class="badge ' + (x.status === 'مستحق' ? 'warn' : 'ok') + '">' + esc(x.status) + '</span>',
+      x.status === 'مستحق' ? '<button class="btn sm ghost" data-pay-sal="' + esc(x.id) + '">' + t('paid') + '</button>' : '',
+      '<button class="btn sm danger" data-del="salaries|' + esc(x.id) + '">✕</button>'],
+    ic: '👤', title: esc(x.employee) + ' · ' + esc(x.month), sub: x.status, amt: money(x.net), cls: 'out',
+    actions: '<button class="btn sm danger" data-del="salaries|' + esc(x.id) + '">✕</button>'
+  }));
+  $('#view').innerHTML = '<div class="grid2"><div class="stat"><div class="k">' + t('salaries') + '</div><div class="v">' + money(rows.reduce((a, x) => a + num(x.net), 0)) + '</div></div>' +
+  '<div class="stat"><div class="k">' + t('dueSal') + '</div><div class="v ' + (due ? 'red' : 'green') + '">' + money(due) + '</div></div></div>' +
+  '<div class="card" style="margin-top:12px"><div class="between"><h3>' + t('salaries') + '</h3><button class="btn sm" id="addBtn">+ ' + t('add') + '</button></div>' +
+  tableOrCards(r, [t('employee'), t('month'), t('base'), t('net'), t('status'), '', '']) + '</div>';
+  $('#addBtn').onclick = openSalary;
+  $$('#view [data-pay-sal]').forEach(b => b.onclick = () => {
+    try { localApi('updateRow', { table: 'salaries', row: { id: b.dataset.paySal, status: 'مدفوع', paidDate: today() } }); toast(t('saved')); renderSalaries(); syncNow(true); }
+    catch (e) { toast(e.message); }
+  });
+  bindDeletes();
+}
+function renderInventory() {
+  const rows = S.db.inventory.slice().sort((a, b) => String(a.item).localeCompare(String(b.item)));
+  const low = rows.filter(x => num(x.minQty) > 0 && num(x.qty) <= num(x.minQty));
+  const value = rows.reduce((a, x) => a + num(x.qty) * num(x.unitCost), 0);
+  const r = rows.map(x => {
+    const isLow = num(x.minQty) > 0 && num(x.qty) <= num(x.minQty);
+    return {
+      cells: [esc(x.item), esc(x.unit || ''), '<b style="color:' + (isLow ? 'var(--red)' : 'var(--txt)') + '">' + num(x.qty) + '</b>', num(x.minQty) || '—',
+        money(x.unitCost), money(num(x.qty) * num(x.unitCost)), esc(x.supplier || ''),
+        '<div class="row" style="gap:4px"><button class="btn sm ghost" data-stock="' + esc(x.id) + '|1">+</button><button class="btn sm ghost" data-stock="' + esc(x.id) + '|-1">−</button>' +
+        '<button class="btn sm danger" data-del="inventory|' + esc(x.id) + '">✕</button></div>'],
+      ic: isLow ? '⚠️' : '🏷️', title: esc(x.item) + ' <span class="badge ' + (isLow ? 'bad' : 'ok') + '">' + num(x.qty) + ' ' + esc(x.unit || '') + '</span>',
+      sub: num(x.minQty) ? t('minQty') + ' ' + num(x.minQty) : '', amt: money(num(x.qty) * num(x.unitCost)),
+      actions: '<button class="btn sm ghost" data-stock="' + esc(x.id) + '|1">+</button> <button class="btn sm ghost" data-stock="' + esc(x.id) + '|-1">−</button>'
+    };
+  });
+  $('#view').innerHTML = '<div class="grid3"><div class="stat"><div class="k">' + t('inventory') + '</div><div class="v">' + rows.length + '</div></div>' +
+  '<div class="stat"><div class="k">' + t('lowStock') + '</div><div class="v ' + (low.length ? 'red' : 'green') + '">' + low.length + '</div></div>' +
+  '<div class="stat"><div class="k">' + t('diffValue') + '</div><div class="v" style="font-size:16px">' + money(value) + '</div></div></div>' +
+  '<div class="card" style="margin-top:12px"><div class="between"><h3>' + t('inventory') + '</h3>' +
+  '<div class="row" style="gap:6px"><button class="btn sm ghost" id="goCount">' + t('counts') + '</button><button class="btn sm" id="addBtn">+ ' + t('add') + '</button></div></div>' +
+  tableOrCards(r, [t('item'), t('unit'), t('qty'), t('minQty'), t('unitCost'), t('total'), t('supplier'), '']) + '</div>';
+  $('#addBtn').onclick = openItem;
+  $('#goCount').onclick = () => go('counts');
+  $$('#view [data-stock]').forEach(b => b.onclick = () => {
+    const [id, dl] = b.dataset.stock.split('|');
+    const row = rows.find(x => String(x.id) === String(id));
+    localApi('updateItem', { id, qty: Math.max(0, num(row.qty) + Number(dl)) });
+    renderInventory(); syncNow(true);
+  });
+  bindDeletes();
+}
+function renderCustomers() {
+  const rows = S.db.customers.slice();
+  const debtBy = {};
+  S.db.debts.filter(d => d.type === 'customer').forEach(d => { debtBy[d.party] = (debtBy[d.party] || 0) + debtRemaining(d); });
+  const r = rows.map(c => ({
+    cells: [esc(c.name), esc(c.phone || ''), String(num(c.orders)), money(debtBy[c.name] || 0), '<button class="btn sm danger" data-del="customers|' + esc(c.id) + '">✕</button>'],
+    ic: '🙋', title: esc(c.name), sub: esc(c.phone || '') + (num(c.orders) ? ' · ' + num(c.orders) + ' ' + t('sale') : ''),
+    amt: money(debtBy[c.name] || 0), cls: debtBy[c.name] ? 'out' : '', actions: '<button class="btn sm danger" data-del="customers|' + esc(c.id) + '">✕</button>'
+  }));
+  $('#view').innerHTML = '<div class="card"><div class="between"><h3>' + t('customers') + '</h3><button class="btn sm" id="addBtn">+ ' + t('add') + '</button></div>' +
+  tableOrCards(r, [t('name'), t('phone'), t('sale'), t('remaining'), '']) + '</div>';
+  $('#addBtn').onclick = () => modal(t('newCustomer'), field(t('name'), '<input id="c_name">') + field(t('phone'), '<input id="c_phone" inputmode="tel">') +
+    '<button class="btn" id="c_save">' + t('save') + '</button>', () => {
+      $('#c_save').onclick = () => { try { localApi('addCustomer', { row: { name: $('#c_name').value, phone: $('#c_phone').value } }); closeModal(); renderCustomers(); syncNow(true); } catch (e) { toast(e.message); } };
+    });
+  bindDeletes();
+}
+function renderBookings() {
+  const rows = S.db.bookings.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const r = rows.map(b => ({
+    cells: [d2(b.date), esc(b.time || ''), esc(b.kind === 'event' ? (b.packageName || t('eventKind')) : (b.room || t('roomKind'))), esc(b.customerName || ''),
+      esc(b.phone || ''), money(b.price), '<span class="badge ' + (b.status === 'مؤكد' ? 'ok' : 'warn') + '">' + esc(b.status) + '</span>',
+      '<button class="btn sm danger" data-del="bookings|' + esc(b.id) + '">✕</button>'],
+    ic: b.kind === 'event' ? '🎉' : '🚪', title: esc(b.kind === 'event' ? (b.packageName || t('eventKind')) : (b.room || t('roomKind'))),
+    sub: d2(b.date) + (b.time ? ' · ' + esc(b.time) : '') + (b.customerName ? ' · ' + esc(b.customerName) : ''),
+    amt: money(b.price), actions: '<button class="btn sm danger" data-del="bookings|' + esc(b.id) + '">✕</button>'
+  }));
+  $('#view').innerHTML = '<div class="card"><div class="between"><h3>' + t('bookings') + '</h3><button class="btn sm" id="addBtn">+ ' + t('bookNow') + '</button></div>' +
+  tableOrCards(r, [t('date'), t('time'), t('type'), t('name'), t('phone'), t('price'), t('status'), '']) + '</div>';
+  $('#addBtn').onclick = openBooking;
+  bindDeletes();
+}
+
+/* ================= add forms ================= */
+function openPurchase() {
+  const st = S.db.settings;
+  modal(t('purchases'), field(t('date'), input('p_date', 'date', today())) + field(t('item'), input('p_item')) +
+    field(t('category'), '<select id="p_cat">' + st.purchaseCats.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') +
+    field(t('supplier'), input('p_supplier')) +
+    '<div class="row"><div class="grow">' + field(t('qty'), input('p_qty', 'number', '1')) + '</div><div class="grow">' + field(t('unit'), '<select id="p_unit">' + st.inventoryUnits.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') + '</div></div>' +
+    field(t('total'), input('p_total', 'number', '', 'inputmode="decimal"')) +
+    '<div class="row"><div class="grow">' + field(t('status'), '<select id="p_paid"><option value="cash">' + t('paid') + '</option><option value="credit">' + t('credit') + '</option></select>') + '</div>' +
+    '<div class="grow">' + field(t('dueDate'), input('p_due', 'date')) + '</div></div>' +
+    '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="p_stock" checked style="width:auto"> ' + t('inventory') + '</label>' +
+    '<button class="btn" id="save">' + t('save') + '</button>', () => {
+      $('#save').onclick = () => {
+        try {
+          const credit = $('#p_paid').value === 'credit';
+          const r = localApi('addPurchase', { row: { date: $('#p_date').value, item: $('#p_item').value, category: $('#p_cat').value,
+            supplier: $('#p_supplier').value, qty: $('#p_qty').value, unit: $('#p_unit').value, total: $('#p_total').value,
+            paid: credit ? false : true, dueDate: $('#p_due').value, addToStock: $('#p_stock').checked } });
+          closeModal(); toast(t('saved') + (r.debt ? ' · ' + t('supplierDebt') : '')); renderView(); syncNow(true);
+        } catch (e) { toast(e.message); }
+      };
+    });
+}
+function openPayment() {
+  const st = S.db.settings;
+  modal(t('payments'), field(t('date'), input('p_date', 'date', today())) +
+    field(t('type'), '<select id="p_type">' + st.paymentTypes.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') +
+    field(t('supplier'), input('p_payee')) + field(t('amount'), input('p_amount', 'number', '', 'inputmode="decimal"')) +
+    '<button class="btn" id="save">' + t('save') + '</button>', () => {
+      $('#save').onclick = () => {
+        try { localApi('addPayment', { row: { date: $('#p_date').value, type: $('#p_type').value, payee: $('#p_payee').value, amount: $('#p_amount').value } }); closeModal(); toast(t('saved')); renderView(); syncNow(true); }
+        catch (e) { toast(e.message); }
+      };
+    });
+}
+function openSalary() {
+  modal(t('salaries'), field(t('employee'), input('s_emp')) + field(t('month'), input('s_month', 'month', today().slice(0, 7))) +
+    field(t('base'), input('s_base', 'number', '', 'inputmode="decimal"')) +
+    '<div class="row"><div class="grow">' + field(t('bonus'), input('s_bonus', 'number', '0')) + '</div><div class="grow">' + field(t('deduction'), input('s_ded', 'number', '0')) + '</div></div>' +
+    field(t('status'), '<select id="s_status"><option>مدفوع</option><option>مستحق</option></select>') +
+    '<button class="btn" id="save">' + t('save') + '</button>', () => {
+      $('#save').onclick = () => {
+        try {
+          localApi('addSalary', { row: { employee: $('#s_emp').value, month: $('#s_month').value, base: $('#s_base').value, bonus: $('#s_bonus').value, deduction: $('#s_ded').value, status: $('#s_status').value } });
+          closeModal(); toast(t('saved')); renderView(); syncNow(true);
+        } catch (e) { toast(e.message); }
+      };
+    });
+}
+function openItem() {
+  const st = S.db.settings;
+  modal(t('inventory'), field(t('item'), input('i_item')) +
+    '<div class="row"><div class="grow">' + field(t('qty'), input('i_qty', 'number', '0')) + '</div><div class="grow">' + field(t('unit'), '<select id="i_unit">' + st.inventoryUnits.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') + '</div></div>' +
+    field(t('minQty'), input('i_min', 'number', '0')) + field(t('unitCost'), input('i_cost', 'number', '')) + field(t('supplier'), input('i_sup')) +
+    '<button class="btn" id="save">' + t('save') + '</button>', () => {
+      $('#save').onclick = () => {
+        try { localApi('addItem', { row: { item: $('#i_item').value, qty: $('#i_qty').value, unit: $('#i_unit').value, minQty: $('#i_min').value, unitCost: $('#i_cost').value, supplier: $('#i_sup').value } }); closeModal(); toast(t('saved')); renderView(); syncNow(true); }
+        catch (e) { toast(e.message); }
+      };
+    });
+}
+function openBooking() {
+  const st = S.db.settings;
+  modal(t('bookNow'),
+    field(t('type'), '<select id="b_kind"><option value="room">' + t('roomKind') + '</option><option value="event">' + t('eventKind') + '</option></select>') +
+    field(t('room'), '<select id="b_room">' + st.rooms.map(r => '<option value="' + esc(r.name) + '">' + esc(r.name) + ' · ' + money(r.price) + '/h</option>').join('') + '</select>') +
+    field(t('package'), '<select id="b_pkg">' + st.eventPackages.map(p => '<option value="' + esc(p.name) + '|' + p.price + '">' + esc(p.name) + ' · ' + money(p.price) + '</option>').join('') + '</select>') +
+    '<div class="row"><div class="grow">' + field(t('date'), input('b_date', 'date', today())) + '</div><div class="grow">' + field(t('time'), input('b_time', 'time', nowTime())) + '</div></div>' +
+    '<div class="row"><div class="grow">' + field(t('hours'), input('b_hours', 'number', '1')) + '</div><div class="grow">' + field(t('price'), input('b_price', 'number', '')) + '</div></div>' +
+    field(t('name'), input('b_name')) + field(t('phone'), input('b_phone', 'tel')) +
+    '<button class="btn" id="save">' + t('save') + '</button>', () => {
+      const sync = () => {
+        const kind = $('#b_kind').value;
+        $('#b_room').closest('.field').style.display = kind === 'room' ? '' : 'none';
+        $('#b_pkg').closest('.field').style.display = kind === 'event' ? '' : 'none';
+        if (kind === 'room') $('#b_price').value = num(st.rooms[$('#b_room').selectedIndex].price) * num($('#b_hours').value || 1);
+        else $('#b_price').value = num($('#b_pkg').value.split('|')[1]);
+      };
+      $('#b_kind').onchange = sync; $('#b_room').onchange = sync; $('#b_hours').oninput = sync; $('#b_pkg').onchange = sync;
+      sync();
+      $('#save').onclick = () => {
+        const kind = $('#b_kind').value;
+        try {
+          localApi('addBooking', { row: { kind, room: kind === 'room' ? $('#b_room').value : '', packageName: kind === 'event' ? $('#b_pkg').value.split('|')[0] : '',
+            date: $('#b_date').value, time: $('#b_time').value, hours: $('#b_hours').value, price: $('#b_price').value,
+            customerName: $('#b_name').value, phone: $('#b_phone').value } });
+          closeModal(); toast(t('saved')); renderView(); syncNow(true);
+        } catch (e) { toast(e.message); }
+      };
+    });
+}
+
+/* ================= settings ================= */
+function renderSettings() {
+  const st = S.db.settings;
+  const listEditor = (key, title, render, addLabel, onAdd) =>
+    '<div class="card"><div class="between"><h3>' + title + ' (' + st[key].length + ')</h3><button class="btn sm ghost" data-add="' + key + '">' + addLabel + '</button></div>' +
+    '<div class="tbwrap"><table class="tb"><tbody>' + (st[key].length ? st[key].map((x, i) => '<tr><td>' + render(x) + '</td>' +
+      '<td style="width:40px"><button class="btn sm danger" data-rmlist="' + key + '|' + i + '">✕</button></td></tr>').join('') : '<tr><td class="empty">' + t('none') + '</td></tr>') + '</tbody></table></div></div>';
+
+  $('#view').innerHTML =
+    '<div class="card"><h3>' + t('settingsCafe') + '</h3>' +
+    field(t('name'), input('s_name', 'text', st.cafeName)) + field(t('currency'), input('s_cur', 'text', st.currency)) +
+    field(t('psPrice'), input('s_ps', 'number', st.psPrice)) +
+    '<button class="btn" id="saveCafe">' + t('save') + '</button></div>' +
+    listEditor('menu', t('settingsMenu'), x => esc(x.name) + ' · ' + (num(x.price) > 0 ? money(x.price) : '<span class="badge warn">' + (LANG === 'ar' ? 'السعر ناقص' : 'no price') + '</span>') +
+      ' <span class="tiny muted">' + esc(x.cat || '') + '</span>', t('addItem')) +
+    listEditor('payMethods', t('settingsPay'), x => esc(x), t('addPay')) +
+    listEditor('rooms', t('settingsRooms'), x => esc(x.name) + ' · ' + money(x.price) + '/h', t('addRoom')) +
+    listEditor('eventPackages', t('settingsEvents'), x => esc(x.name) + ' · ' + money(x.price), t('addPkg')) +
+    listEditor('purchaseCats', t('category'), x => esc(x), t('add')) +
+    listEditor('paymentTypes', t('payments'), x => esc(x), t('add')) +
+    '<div class="card"><h3>' + t('settingsData') + '</h3>' +
+    '<button class="btn ghost" id="backupBtn" style="margin-bottom:8px">' + t('backup') + '</button>' +
+    '<button class="btn ghost" id="restoreBtn" style="margin-bottom:8px">' + t('restore') + '</button>' +
+    '<input type="file" id="restoreFile" accept="application/json,.json" class="hide">' +
+    '<div class="tiny muted center" style="margin-top:8px">Overmood POS · v3 · ' + S.db.sales.length + ' ' + t('sale') + ' · ' + S.db.inventory.length + ' ' + t('inventory') + '</div></div>';
+
+  $('#saveCafe').onclick = () => {
+    try {
+      localApi('saveSettings', { settings: { cafeName: $('#s_name').value, currency: $('#s_cur').value, psPrice: num($('#s_ps').value) } });
+      renderShell(); toast(t('saved')); syncNow(true);
+    } catch (e) { toast(e.message); }
+  };
+  $$('#view [data-rmlist]').forEach(b => b.onclick = () => {
+    const [key, i] = b.dataset.rmlist.split('|');
+    const arr = S.db.settings[key].slice(); arr.splice(+i, 1);
+    localApi('saveSettings', { settings: { [key]: arr } });
+    renderSettings(); syncNow(true);
+  });
+  $$('#view [data-add]').forEach(b => b.onclick = () => {
+    const key = b.dataset.add;
+    if (key === 'menu') return modal(t('addItem'), field(t('name'), input('m_name')) + field(t('price'), input('m_price', 'number')) + field(t('category'), input('m_cat', 'text', S.menuCat || 'قهوة ساخنة')) +
+      '<button class="btn" id="save">' + t('save') + '</button>', () => {
+        $('#save').onclick = () => {
+          const arr = S.db.settings.menu.concat([{ name: $('#m_name').value, price: num($('#m_price').value), cat: $('#m_cat').value || 'أخرى' }]);
+          localApi('saveSettings', { settings: { menu: arr } }); closeModal(); renderSettings(); syncNow(true);
+        };
+      });
+    if (key === 'rooms') return modal(t('addRoom'), field(t('name'), input('r_name', 'text', 'Room ' + (S.db.settings.rooms.length + 1))) + field(t('price'), input('r_price', 'number', '120')) +
+      '<button class="btn" id="save">' + t('save') + '</button>', () => {
+        $('#save').onclick = () => {
+          const arr = S.db.settings.rooms.concat([{ name: $('#r_name').value, price: num($('#r_price').value) }]);
+          localApi('saveSettings', { settings: { rooms: arr } }); closeModal(); renderSettings(); syncNow(true);
+        };
+      });
+    if (key === 'eventPackages') return modal(t('addPkg'), field(t('name'), input('e_name')) + field(t('price'), input('e_price', 'number', '250')) +
+      '<button class="btn" id="save">' + t('save') + '</button>', () => {
+        $('#save').onclick = () => {
+          const arr = S.db.settings.eventPackages.concat([{ name: $('#e_name').value, price: num($('#e_price').value) }]);
+          localApi('saveSettings', { settings: { eventPackages: arr } }); closeModal(); renderSettings(); syncNow(true);
+        };
+      });
+    return modal(t('add'), field(t('name'), input('x_name')) + '<button class="btn" id="save">' + t('save') + '</button>', () => {
+      $('#save').onclick = () => {
+        const arr = S.db.settings[key].concat([$('#x_name').value]);
+        localApi('saveSettings', { settings: { [key]: arr } }); closeModal(); renderSettings(); syncNow(true);
+      };
+    });
+  });
+  $('#backupBtn').onclick = () => {
+    const r = localApi('exportBackup');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.json], { type: 'application/json' }));
+    a.download = 'overmood-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('#restoreBtn').onclick = () => $('#restoreFile').click();
+  $('#restoreFile').onchange = () => {
+    const f = $('#restoreFile').files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      if (!confirm('Restore?')) return;
+      try { localApi('importBackup', { json: String(rd.result) }); location.reload(); } catch (e) { toast(e.message); }
+    };
+    rd.readAsText(f);
+  };
+}
+
+/* ================= boot ================= */
+function applyTheme(th) {
+  document.documentElement.setAttribute('data-theme', th);
+  try { localStorage.setItem('overmood.theme', th); } catch (e) {}
+  const b1 = $('#themeBtn'), b2 = $('#themeBtn2');
+  if (b1) b1.textContent = th === 'light' ? '🌙' : '☀️';
+  if (b2) b2.textContent = th === 'light' ? '🌙' : '☀️';
+}
+function applyLang(l) {
+  LANG = l; S.lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  const b1 = $('#langBtn'), b2 = $('#langBtn2');
+  if (b1) b1.textContent = l === 'ar' ? 'EN' : 'ع';
+  if (b2) b2.textContent = l === 'ar' ? 'EN' : 'ع';
+  try { localStorage.setItem('overmood.lang', l); } catch (e) {}
+}
+function boot() {
+  loadDB();
+  try { LANG = localStorage.getItem('overmood.lang') || 'ar'; } catch (e) {}
+  applyLang(LANG);
+  let th = 'dark';
+  try { th = localStorage.getItem('overmood.theme') || 'dark'; } catch (e) {}
+  applyTheme(th);
+  const toggleTheme = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  const toggleLang = () => { applyLang(LANG === 'ar' ? 'en' : 'ar'); renderShell(); renderView(); };
+  $('#themeBtn').onclick = toggleTheme;
+  $('#themeBtn2').onclick = toggleTheme;
+  $('#langBtn').onclick = toggleLang;
+  $('#langBtn2').onclick = toggleLang;
+  go('home');
+  syncNow(false);
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow(false); }, 25000);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  try { boot(); } catch (e) {
+    document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#e4675c;font-family:sans-serif">' + esc(e.message) + '</div>';
+  }
+});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
