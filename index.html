@@ -375,6 +375,15 @@ const DICT = {
 let LANG = 'ar';
 function t(k) { return (DICT[LANG] && DICT[LANG][k]) || (DICT.ar[k] || k); }
 
+/* ================= version / stale-cache guard ================= */
+const APP_VER = 'overmood-v3.0';
+try {
+  if (localStorage.getItem('overmood.appver') !== APP_VER) {
+    localStorage.setItem('overmood.appver', APP_VER);
+    if (window.caches && caches.keys) caches.keys().then(ks => ks.forEach(n => caches.delete(n))).catch(() => {});
+  }
+} catch (e) {}
+
 /* ================= helpers ================= */
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
