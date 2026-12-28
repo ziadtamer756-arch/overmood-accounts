@@ -1270,6 +1270,7 @@ async function boot() {
   try { LANG = localStorage.getItem('overmood.lang') || 'ar'; } catch (e) {}
   applyLang(LANG);
   S.db.settings = S.db.settings || defaultSettings();
+  try { await syncNow(false); } catch (e) {}
   const b = await call('bootstrap');
   S.boot = b;
   $('#logoutBtn').onclick = doLogout;
