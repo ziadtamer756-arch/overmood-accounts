@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Overmood">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <title>Overmood — نظام الحسابات</title>
 <style>
 :root{
@@ -124,31 +131,39 @@ table.tb th{color:var(--muted);font-weight:600;font-size:11.5px}
 .totalBar{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
 .syncDot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:5px}
 .syncDot.on{background:var(--green)} .syncDot.off{background:#7a5b4a} .syncDot.busy{background:var(--accent)}
+
+html[data-theme="light"]{
+  --bg:#f5f8fc; --bg2:#ffffff; --card:#ffffff; --card2:#eef4fb; --line:#d9e5f2;
+  --txt:#12233a; --muted:#5c7189; --accent:#2f6fd0; --accent2:#1f5bb5;
+  --green:#1f9d63; --red:#d9534f; --blue:#2f6fd0; --shadow:0 6px 18px rgba(20,50,90,.08);
+}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-theme="light"] header.top{background:rgba(255,255,255,.95)}
+html[data-theme="light"] nav.tabs{background:rgba(255,255,255,.98)}
+html[data-theme="light"] nav.tabs button.on{background:#e7f0fb}
+html[data-theme="light"] .hero{background:linear-gradient(160deg,#e9f1fc,#ffffff)}
+html[data-theme="light"] .field input,html[data-theme="light"] .field select,html[data-theme="light"] .field textarea{background:#fff}
+html[data-theme="light"] .sheet .panel{background:#fff}
+html[data-theme="light"] .toast{background:#fff;color:#12233a;border-color:#d9e5f2}
+html[data-theme="light"] .btn{color:#fff}
+html[data-theme="light"] .btn.ghost{color:#12233a}
+html[data-theme="light"] .btn.danger{background:#fdecea;color:#b3392f;border-color:#f3c3bd}
+html[data-theme="light"] .key{background:#eef4fb}
+html[data-theme="light"] .menuBtn{background:#f3f7fd}
+html[data-theme="light"] .item .amt.out{color:#c25a4a}
+html[data-theme="light"] .badge.ok{background:#e3f6ec;color:#17784b}
+html[data-theme="light"] .badge.warn{background:#fdf3dc;color:#8a6212}
+html[data-theme="light"] .badge.bad{background:#fdecea;color:#b3392f}
+html[data-theme="light"] .avatar{background:linear-gradient(135deg,#dce9fa,#bcd6f6);color:#1f5bb5}
+html[data-theme="light"] .syncDot.off{background:#c0ccd9}
+html[data-theme="light"] .chip.on{background:#e7f0fb;color:#1f5bb5;border-color:#bcd6f6}
+header.top{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet .panel{-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
 
-<section id="login">
-  <div class="wrap">
-    <div class="brand">
-      <div class="logo">OVERMOOD</div>
-      <div class="sub" id="loginSub">نظام حسابات الكافيه</div>
-    </div>
-    <div id="userPick" class="users"></div>
-    <div id="pinPanel" class="pinbox hide">
-      <div class="between">
-        <div>
-          <div style="font-weight:700" id="pinName">—</div>
-          <div class="tiny muted" id="pinHint">اكتب الرقم السري</div>
-        </div>
-        <button class="btn sm ghost" id="pinBack">تغيير</button>
-      </div>
-      <div class="pindots" id="pinDots"></div>
-      <div class="err" id="pinErr"></div>
-      <div class="pad" id="pinPad"></div>
-    </div>
-  </div>
-</section>
+<section id="login" class="hide"></section>
 
 <section id="app" class="hide">
   <header class="top">
@@ -158,8 +173,8 @@ table.tb th{color:var(--muted);font-weight:600;font-size:11.5px}
         <div class="u"><span id="whoami">—</span> · <span id="syncState" class="tiny"><span class="syncDot off"></span><span id="syncTxt">—</span></span></div>
       </div>
       <div class="row" style="gap:6px">
+        <button class="btn sm ghost" id="themeBtn">☀️</button>
         <button class="btn sm ghost" id="langBtn">EN</button>
-        <button class="btn sm ghost" id="logoutBtn">خروج</button>
       </div>
     </div>
   </header>
@@ -476,14 +491,9 @@ async function hashPin(pin, salt) {
 }
 function newToken() { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a).map(b => ('0' + b.toString(16)).slice(-2)).join(''); }
 function findUser(u) { return loadDB().users.find(x => String(x.username).toLowerCase() === String(u).toLowerCase()); }
-function requireUser(token) {
-  if (!token) throw new Error('سجّل الدخول الأول');
-  const u = loadDB().users.find(x => x.token && x.token === token);
-  if (!u) throw new Error('الجلسة غير صالحة، سجّل الدخول تاني');
-  return u;
-}
+function requireUser() { return { name: '', role: 'owner' }; }
 const pubUser = u => ({ username: u.username, name: u.name, role: u.role });
-const canWrite = (u, table) => u.role === 'owner' || u.role === 'manager' || (u.role === 'cashier' && (table === 'sales' || table === 'purchases'));
+const canWrite = () => true;
 
 function dashboardData() {
   const db = loadDB();
@@ -1159,13 +1169,6 @@ async function renderSettings() {
     '<div class="list">' + (st[key].length ? st[key].map((x, i) => '<div class="item"><div class="grow"><div class="nm">' + render(x) + '</div></div>' +
       '<button class="btn sm danger" data-rmlist="' + key + '|' + i + '">✕</button></div>').join('') : '<div class="empty">' + t('none') + '</div>') + '</div></div>';
 
-  let usersHtml = '';
-  if (S.user.role === 'owner') {
-    const u = await call('listUsers');
-    usersHtml = '<div class="card"><h3>' + t('settingsUsers') + '</h3><div class="list">' + u.users.map(x =>
-      '<div class="item"><div class="ic">' + esc(x.name.charAt(0)) + '</div><div class="grow"><div class="nm">' + esc(x.name) + ' <span class="tiny muted">@' + esc(x.username) + '</span></div>' +
-      '<div class="mt">' + roleName(x.role) + (x.needsPin ? ' · —' : '') + '</div></div><button class="btn sm ghost" data-reset="' + esc(x.username) + '">' + t('resetPin') + '</button></div>').join('') + '</div></div>';
-  }
 
   $('#view').innerHTML =
     '<div class="card"><h3>' + t('settingsCafe') + '</h3>' +
@@ -1176,12 +1179,11 @@ async function renderSettings() {
     listEditor('payMethods', t('settingsPay'), x => esc(x), t('addPay')) +
     listEditor('rooms', t('settingsRooms'), x => esc(x.name) + ' · ' + money(x.price) + '/h', t('addRoom')) +
     listEditor('eventPackages', t('settingsEvents'), x => esc(x.name) + ' · ' + money(x.price), t('addPkg')) +
-    usersHtml +
     '<div class="card"><h3>' + t('settingsData') + '</h3>' +
     '<button class="btn ghost" id="backupBtn" style="margin-bottom:8px">' + t('backup') + '</button>' +
     '<button class="btn ghost" id="restoreBtn" style="margin-bottom:8px">' + t('restore') + '</button>' +
     '<input type="file" id="restoreFile" accept="application/json,.json" class="hide">' +
-    '<button class="btn ghost" id="changePinBtn">' + t('changePin') + '</button></div>' +
+    '</div>' +
     '<div class="tiny muted center" style="padding:4px 0 14px">Overmood POS · v2</div>';
 
   $('#saveCafe').onclick = async () => {
@@ -1227,10 +1229,6 @@ async function renderSettings() {
       };
     });
   });
-  $$('#view [data-reset]').forEach(b => b.onclick = async () => {
-    if (!confirm('Reset PIN?')) return;
-    try { await call('resetPin', { username: b.dataset.reset }); toast(t('saved')); renderSettings(); } catch (e) { toast(e.message); }
-  });
   $('#backupBtn').onclick = async () => {
     const r = await call('exportBackup');
     const a = document.createElement('a');
@@ -1247,17 +1245,16 @@ async function renderSettings() {
     };
     rd.readAsText(f);
   };
-  $('#changePinBtn').onclick = () => modal(t('changePin'), field('old', '<input id="p_old" type="tel" inputmode="numeric" maxlength="6">') +
-    field('new', '<input id="p_new" type="tel" inputmode="numeric" maxlength="6">') + field('confirm', '<input id="p_new2" type="tel" inputmode="numeric" maxlength="6">') +
-    '<button class="btn" id="save">' + t('save') + '</button>', () => {
-      $('#save').onclick = async () => {
-        if ($('#p_new').value !== $('#p_new2').value) { toast(t('pinErr')); return; }
-        try { await call('changePin', { oldPin: $('#p_old').value, newPin: $('#p_new').value }); closeModal(); toast(t('saved')); } catch (e) { toast(e.message); }
-      };
-    });
+
 }
 
 /* ================= boot ================= */
+function applyTheme(th) {
+  document.documentElement.setAttribute('data-theme', th);
+  try { localStorage.setItem('overmood.theme', th); } catch (e) {}
+  const b = $('#themeBtn');
+  if (b) b.textContent = th === 'light' ? '🌙' : '☀️';
+}
 function applyLang(l) {
   LANG = l; S.lang = l;
   document.documentElement.lang = l;
@@ -1269,23 +1266,20 @@ async function boot() {
   loadDB();
   try { LANG = localStorage.getItem('overmood.lang') || 'ar'; } catch (e) {}
   applyLang(LANG);
+  let th = 'dark';
+  try { th = localStorage.getItem('overmood.theme') || 'dark'; } catch (e) {}
+  applyTheme(th);
+  $('#themeBtn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
   S.db.settings = S.db.settings || defaultSettings();
-  try { await syncNow(false); } catch (e) {}
-  const b = await call('bootstrap');
-  S.boot = b;
-  $('#logoutBtn').onclick = doLogout;
-  $('#langBtn').onclick = () => { applyLang(LANG === 'ar' ? 'en' : 'ar'); if (S.user) { renderTabs(); renderView(); } else renderLogin(); };
-  $('#pinBack').onclick = () => { $('#pinPanel').classList.add('hide'); $('#userPick').classList.remove('hide'); pin = ''; };
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('overmood.session') || 'null'); } catch (e) {}
-  if (saved && saved.token) {
-    try {
-      const r = await call('me', { token: saved.token });
-      enterApp({ token: saved.token, user: r.user, settings: r.settings });
-      return;
-    } catch (e) {}
-  }
-  renderLogin();
+  S.user = { name: '', role: 'owner' };
+  $('#login').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#cafeName').textContent = (S.db.settings.cafeName || 'OVERMOOD').toUpperCase();
+  $('#whoami').textContent = (S.db.settings.cafeName || 'Overmood');
+  $('#langBtn').onclick = () => { applyLang(LANG === 'ar' ? 'en' : 'ar'); renderTabs(); renderView(); };
+  go('home');
+  await syncNow(false);
+  setInterval(() => { if (document.visibilityState === 'visible') syncNow(false); }, 20000);
 }
 async function doLogout() {
   if (!confirm(LANG === 'ar' ? 'تسجيل الخروج؟' : 'Log out?')) return;
@@ -1302,6 +1296,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
