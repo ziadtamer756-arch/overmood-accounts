@@ -528,8 +528,7 @@ function defaultSettings() {
     eventPackages: [{ name: 'عيد ميلاد', price: 250 }, { name: 'حفلة أطفال', price: 400 }, { name: 'تجمع عائلي', price: 600 }],
     purchaseCats: ['خامات (بن/ألبان/سكر)', 'تغليف وأكواب', 'معدات', 'نظافة', 'صيانة', 'أثاث', 'أخرى'],
     paymentTypes: ['إيجار', 'كهرباء', 'مياه', 'إنترنت', 'غاز', 'صيانة', 'تسويق', 'توصيل', 'ضرائب', 'أخرى'],
-    inventoryUnits: ['كجم', 'لتر', 'علبة', 'كرتونة', 'قطعة'],
-    menuVersion: 2
+    inventoryUnits: ['كجم', 'لتر', 'علبة', 'كرتونة', 'قطعة']
   };
 }
 function seedDB() {
@@ -556,13 +555,15 @@ function loadDB() {
 }
 /* one-time swap of the placeholder menu for the café's real menu (after the first pull,
    so a fresh device never overwrites the café's own settings with defaults) */
+function isPlaceholderMenu(m) {
+  if (!m || !m.length) return true;
+  if (m.length > 20) return false;
+  const names = m.map(x => String((x || {}).name));
+  return names.indexOf('إسبريسو') >= 0 && names.indexOf('فلات وايت') >= 0;
+}
 function migrateMenu() {
   const db = loadDB();
-  if (db.settings.menuVersion) return false;
-  const m = db.settings.menu || [];
-  const placeholder = !m.length || String((m[0] || {}).name) === 'إسبريسو';
-  db.settings.menuVersion = 2;
-  if (!placeholder) { saveLocal(); return false; }
+  if (!isPlaceholderMenu(db.settings.menu)) return false;
   db.settings.menu = DEFAULT_MENU.slice();
   if (num(db.settings._ts) > 1) db.settings._ts = Date.now();
   saveLocal();
