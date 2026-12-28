@@ -304,7 +304,7 @@ const DICT = {
     bookNow: 'حجز جديد', phone2: 'تليفون', items: 'أصناف', paid: 'مدفوع', unpaidLbl: 'غير مدفوع', due: 'مستحق',
     /* new */
     search: 'دور على صنف', searchHint: 'اكتب اسم الصنف ثم Enter', orderMeta: 'بيانات الأوردر',
-    saveHint: 'Ctrl+Enter للحفظ', credit: 'آجل', creditSale: 'أوردر آجل (على حساب العميل)', creditNeedsName: 'اكتب اسم العميل عشان الأجل',
+    saveHint: 'للحفظ', credit: 'آجل', creditSale: 'أوردر آجل (على حساب العميل)', creditNeedsName: 'اكتب اسم العميل عشان الأجل',
     dayJournal: 'يوميات', pickDay: 'اختار اليوم', cashIn: 'داخل كاش', cashOut: 'خارج كاش', dayNet: 'صافي اليوم',
     movements: 'حركات اليوم', cashSales: 'مبيعات كاش', creditSales: 'مبيعات آجل', cashPurchases: 'مشتريات مدفوعة',
     creditPurchases: 'مشتريات آجل', suppPaid: 'مدفوع لموردين', custPaid: 'تحصيل من عملاء', salariesPaid: 'رواتب مدفوعة',
@@ -351,7 +351,7 @@ const DICT = {
     backup: 'Download backup', restore: 'Restore backup', currency: 'Currency', eventKind: 'Event', roomKind: 'Room',
     bookNow: 'New booking', phone2: 'Phone', items: 'Items', paid: 'Paid', unpaidLbl: 'Unpaid', due: 'Due',
     search: 'Find an item', searchHint: 'Type an item name, then Enter', orderMeta: 'Order details',
-    saveHint: 'Ctrl+Enter to save', credit: 'On credit', creditSale: 'On-credit order (customer account)', creditNeedsName: 'Add a customer name for a credit order',
+    saveHint: 'to save', credit: 'On credit', creditSale: 'On-credit order (customer account)', creditNeedsName: 'Add a customer name for a credit order',
     dayJournal: 'Journal', pickDay: 'Pick a day', cashIn: 'Cash in', cashOut: 'Cash out', dayNet: 'Day net',
     movements: 'Movements today', cashSales: 'Cash sales', creditSales: 'Credit sales', cashPurchases: 'Paid purchases',
     creditPurchases: 'Credit purchases', suppPaid: 'Paid to suppliers', custPaid: 'Collected from customers', salariesPaid: 'Salaries paid',
@@ -1166,6 +1166,7 @@ function renderSale() {
     '<button class="btn sm danger" data-rm="' + idx + '">✕</button></div>').join('') : '<div class="empty">' + t('emptyCart') + '</div>';
 
   const custOpts = '<option value="">—</option>' + S.db.customers.map(c => '<option value="' + esc(c.id) + '"' + (d.customerId === c.id ? ' selected' : '') + '>' + esc(c.name) + (c.phone ? ' · ' + esc(c.phone) : '') + '</option>').join('');
+  const pays = st.payMethods.filter(m => m !== 'آجل').concat(['آجل']);
   const todayTotal = S.db.sales.filter(r => r.date === today()).reduce((a, r) => a + num(r.total), 0);
 
   $('#view').innerHTML =
@@ -1187,12 +1188,12 @@ function renderSale() {
         '<div class="between"><span class="muted">' + t('discount') + '</span><b style="color:#e9a08f">−' + money(tot.disc) + '</b></div>' +
         '<div class="between" style="font-size:19px;margin-top:4px"><b>' + t('total') + '</b><b style="color:var(--accent)">' + money(tot.total) + '</b></div></div>' +
         '<button class="btn" id="saveSale" style="margin-top:10px">' + t('saveSale') + ' · ' + money(tot.total) + '</button>' +
-        '<div class="tiny muted center" style="margin-top:6px"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> · ' + t('saveHint') + '</div></div>' +
+        '<div class="tiny muted center" style="margin-top:6px"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> ' + t('saveHint') + '</div</div>' +
       '<div class="card"><h3>' + t('orderMeta') + '</h3>' +
         '<div class="row"><div class="grow">' + field(t('table'), '<input id="f_table" value="' + esc(d.table) + '" inputmode="numeric" placeholder="1">') + '</div>' +
         '<div class="grow">' + field(t('customer'), '<select id="f_cust">' + custOpts + '</select>') + '</div></div>' +
         '<button class="btn sm ghost" id="newCustBtn" style="margin-bottom:10px">' + t('newCustomer') + '</button>' +
-        field(t('payMethod'), '<div class="row wrap" style="gap:6px">' + st.payMethods.map(p => '<button class="chip ' + (d.payMethod === p ? 'on' : '') + '" data-pay="' + esc(p) + '">' + esc(p) + '</button>').join('') + '</div>') +
+        field(t('payMethod'), '<div class="row wrap" style="gap:6px">' + pays.map(p => '<button class="chip ' + (d.payMethod === p ? 'on' : '') + '" data-pay="' + esc(p) + '">' + (p === 'آجل' ? t('credit') : esc(p)) + '</button>').join('') + '</div>') +
         '<div class="row"><div class="grow">' + field(t('discount'), '<select id="f_dtype"><option value="flat"' + (d.discountType === 'flat' ? ' selected' : '') + '>' + t('flat') + '</option><option value="pct"' + (d.discountType === 'pct' ? ' selected' : '') + '>' + t('pct') + '</option></select>') + '</div>' +
         '<div class="grow">' + field('&nbsp;', '<input id="f_dval" type="number" inputmode="decimal" value="' + num(d.discountValue) + '">') + '</div></div>' +
         '<div class="row"><div class="grow">' + field(t('psHours'), '<input id="f_psh" type="number" inputmode="decimal" placeholder="0">') + '</div>' +
