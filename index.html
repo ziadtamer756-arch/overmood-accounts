@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overmood — نظام الحسابات</title>
+<style>
+:root{
+  --bg:#0f0d0b; --bg2:#171310; --card:#1e1915; --card2:#262019; --line:#332a22;
+  --txt:#f5efe7; --muted:#a99a8b; --accent:#e0a35c; --accent2:#c8792f;
+  --green:#4fbf87; --red:#e4675c; --blue:#6aa8e8;
+  --r:16px; --shadow:0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+  font-size:15px;line-height:1.5}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+h1,h2,h3,h4{margin:0;font-weight:700}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grow{flex:1}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 0 40px;
+  background:radial-gradient(120% 80% at 50% 0%,#2a2017 0%,#0f0d0b 60%)}
+.brand{text-align:center;margin-bottom:22px}
+.brand .logo{font-size:34px;letter-spacing:2px;font-weight:800;
+  background:linear-gradient(180deg,#f6d9ac,#d08a3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.users{display:grid;gap:10px;margin-top:8px}
+.userbtn{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r);
+  background:var(--card);border:1px solid var(--line);width:100%;text-align:right}
+.userbtn:active{background:var(--card2)}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#3a2c1f,#5a4128);
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);flex:0 0 42px}
+.pinbox{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.pindots{display:flex;gap:10px;justify-content:center;margin:14px 0 6px}
+.dot{width:14px;height:14px;border-radius:50%;background:#3a2f25;border:1px solid #4a3b2d}
+.dot.on{background:var(--accent);border-color:var(--accent)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.key{padding:16px 0;border-radius:14px;background:var(--card2);font-size:20px;font-weight:600;border:1px solid var(--line)}
+.key:active{background:#332a21}
+.key.wide{grid-column:span 1}
+.err{color:var(--red);font-size:13px;text-align:center;min-height:18px;margin-top:6px}
+
+/* ---------- app shell ---------- */
+header.top{position:sticky;top:0;z-index:20;background:rgba(15,13,11,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:10px 14px}
+header.top .t{font-weight:800;letter-spacing:1px;font-size:17px}
+header.top .u{font-size:12px;color:var(--muted)}
+main{padding:14px 0 96px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(20,16,13,.97);
+  border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;min-width:64px;padding:6px 8px;border-radius:12px;color:var(--muted);font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button .ic{font-size:18px;line-height:1}
+nav.tabs button.on{color:var(--accent);background:#241c15}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{font-size:15px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:19px;font-weight:800;margin-top:4px}
+.v.green{color:var(--green)} .v.red{color:var(--red)} .v.amber{color:var(--accent)}
+.hero{background:linear-gradient(160deg,#2b2119,#1a1512);border:1px solid #3a2e23}
+.hero .v{font-size:30px}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .ic{width:34px;height:34px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 34px}
+.item .nm{font-weight:600;font-size:14px}
+.item .mt{font-size:11.5px;color:var(--muted)}
+.item .amt{font-weight:700;white-space:nowrap}
+.item .amt.in{color:var(--green)} .item .amt.out{color:#e9a08f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;
+  background:linear-gradient(180deg,#e8b06a,#c8792f);color:#1b1208;font-weight:800;border:0;width:100%}
+.btn:active{filter:brightness(.94)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:600}
+.btn.danger{background:#3a1f1c;color:#f0a49b;border:1px solid #5a2c26}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto;border-radius:11px}
+.fab{position:fixed;left:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:25;
+  background:linear-gradient(180deg,#e8b06a,#c8792f);color:#1b1208;font-weight:800;border-radius:50%;
+  width:56px;height:56px;font-size:28px;box-shadow:0 8px 22px rgba(224,163,92,.35)}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border-radius:12px;background:#15110e;
+  border:1px solid var(--line);color:var(--txt);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent2)}
+.field textarea{min-height:64px;resize:vertical}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.sheet .panel{background:var(--bg2);width:100%;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;
+  padding:16px 14px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet .panel .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--card2);
+  border:1px solid var(--line);font-size:12px;color:var(--muted);margin:0 0 6px 6px}
+.chip.on{background:#2f2318;color:var(--accent);border-color:#4a3625}
+.badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.badge.ok{background:#1d3a2b;color:#7ddbaa}
+.badge.warn{background:#3a2f1a;color:#f0c97a}
+.badge.bad{background:#3a1f1c;color:#f0a49b}
+.empty{text-align:center;color:var(--muted);padding:22px 0;font-size:13.5px}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);
+  background:#2a2119;border:1px solid #4a3625;color:var(--txt);padding:10px 16px;border-radius:12px;
+  font-size:13.5px;z-index:60;box-shadow:var(--shadow);max-width:88vw;text-align:center}
+.thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#15110e}
+.imgwrap{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.seg button{padding:7px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--line);
+  font-size:12.5px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#2f2318;color:var(--accent);border-color:#4a3625}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tb th,table.tb td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.tb th{color:var(--muted);font-weight:600;font-size:11.5px}
+</style>
+</head>
+<body>
+
+<!-- ============ login ============ -->
+<section id="login">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">OVERMOOD</div>
+      <div class="sub">نظام حسابات الكافيه</div>
+    </div>
+    <div id="userPick" class="users"></div>
+    <div id="pinPanel" class="pinbox hide">
+      <div class="between">
+        <div>
+          <div style="font-weight:700" id="pinName">—</div>
+          <div class="tiny muted" id="pinHint">اكتب الرقم السري</div>
+        </div>
+        <button class="btn sm ghost" id="pinBack">تغيير</button>
+      </div>
+      <div class="pindots" id="pinDots"></div>
+      <div class="err" id="pinErr"></div>
+      <div class="pad" id="pinPad"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ app ============ -->
+<section id="app" class="hide">
+  <header class="top">
+    <div class="between">
+      <div>
+        <div class="t" id="cafeName">OVERMOOD</div>
+        <div class="u" id="whoami">—</div>
+      </div>
+      <button class="btn sm ghost" id="logoutBtn">خروج</button>
+    </div>
+  </header>
+  <main><div class="wrap" id="view"></div></main>
+  <button class="fab hide" id="fab">+</button>
+  <nav class="tabs" id="tabs"></nav>
+</section>
+
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+
+<script>
+/* ================= helpers ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+const S = { token: null, user: null, settings: { currency: 'ج.م', cafeName: 'Overmood' }, view: 'home', boot: null, cache: {} };
+
+function money(n, short) {
+  const v = num(n);
+  const s = (Math.abs(v) >= 1000 && short !== false)
+    ? v.toLocaleString('en-US', { maximumFractionDigits: 0 })
+    : v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return s + ' ' + (S.settings.currency || 'ج.م');
+}
+function d2(d) { if (!d) return ''; const p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : String(d); }
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function thisMonth() { return today().slice(0, 7); }
+
+function toast(msg, ms) {
+  const host = $('#toastHost');
+  host.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+  clearTimeout(host._t);
+  host._t = setTimeout(() => { host.innerHTML = ''; }, ms || 2400);
+}
+
+function modal(title, bodyHtml, onMount) {
+  const host = $('#modalHost');
+  host.innerHTML = '<div class="sheet"><div class="panel"><div class="head"><h3>' + esc(title) +
+    '</h3><button class="btn sm ghost" data-close="1">إغلاق</button></div><div id="modalBody">' + bodyHtml + '</div></div></div>';
+  host.querySelector('[data-close]').onclick = closeModal;
+  host.querySelector('.sheet').addEventListener('click', e => { if (e.target.classList.contains('sheet')) closeModal(); });
+  if (onMount) onMount($('#modalBody'));
+}
+function closeModal() { $('#modalHost').innerHTML = ''; }
+
+/* ================= api ================= */
+/* ===== local data layer (runs in the browser, no server) ===== */
+const DB_KEY = 'overmood.db.v1';
+const DEFAULT_SETTINGS = {
+  cafeName: 'Overmood',
+  currency: 'ج.م',
+  purchaseCats: 'خامات (بن/ألبان/سكر), تغليف وأكواب, معدات, نظافة, صيانة, أثاث, أخرى',
+  paymentTypes: 'إيجار, كهرباء, مياه, إنترنت, غاز, صيانة, تسويق, توصيل, ضرائب, أخرى',
+  inventoryUnits: 'كجم, لتر, علبة, كرتونة, قطعة'
+};
+let DB = null;
+
+function seedDB() {
+  return {
+    users: [
+      { username: 'ziad', name: 'زياد (المالك)', role: 'owner', pinHash: '', salt: '', token: '' },
+      { username: 'manager', name: 'المدير', role: 'manager', pinHash: '', salt: '', token: '' },
+      { username: 'cashier', name: 'الكاشير', role: 'cashier', pinHash: '', salt: '', token: '' }
+    ],
+    purchases: [], payments: [], salaries: [], inventory: [], sales: [],
+    settings: Object.assign({}, DEFAULT_SETTINGS),
+    receipts: {}
+  };
+}
+
+function loadDB() {
+  if (DB) return DB;
+  try { DB = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) { DB = null; }
+  if (!DB || !DB.users) { DB = seedDB(); saveDB(); }
+  if (!DB.receipts) DB.receipts = {};
+  DB.settings = Object.assign({}, DEFAULT_SETTINGS, DB.settings || {});
+  return DB;
+}
+function saveDB() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+  catch (e) { toast('مساحة التخزين على الجهاز امتلت — نزّل نسخة احتياطية'); }
+}
+
+async function hashPin(pin, salt) {
+  const enc = new TextEncoder().encode(salt + '::' + pin);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return Array.from(new Uint8Array(buf)).map(b => ('0' + b.toString(16)).slice(-2)).join('');
+}
+function newToken() {
+  const a = new Uint8Array(24);
+  crypto.getRandomValues(a);
+  return Array.from(a).map(b => ('0' + b.toString(16)).slice(-2)).join('');
+}
+function newId() { return String(Date.now()) + '-' + Math.floor(Math.random() * 900 + 100); }
+function numOf(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function monthOf(d) { return String(d || '').slice(0, 7); }
+
+function findUser(username) {
+  return loadDB().users.find(u => String(u.username).toLowerCase() === String(username).toLowerCase());
+}
+function requireUser(token) {
+  if (!token) throw new Error('سجّل الدخول الأول');
+  const u = loadDB().users.find(x => x.token && x.token === token);
+  if (!u) throw new Error('الجلسة غير صالحة، سجّل الدخول تاني');
+  return u;
+}
+function pubUser(u) { return { username: u.username, name: u.name, role: u.role }; }
+function canWrite(user, table) {
+  if (user.role === 'owner' || user.role === 'manager') return true;
+  if (user.role === 'cashier') return table === 'sales' || table === 'purchases';
+  return false;
+}
+
+function dashboardData() {
+  const db = loadDB();
+  const totals = { sales: 0, purchases: 0, payments: 0, salaries: 0, unpaidPurchases: 0, dueSalaries: 0 };
+  const monthly = {};
+  const bucket = m => (monthly[m] = monthly[m] || { month: m, sales: 0, purchases: 0, payments: 0, salaries: 0 });
+  db.sales.forEach(r => { const v = numOf(r.cash) + numOf(r.card) + numOf(r.other); totals.sales += v; bucket(monthOf(r.date)).sales += v; });
+  db.purchases.forEach(r => { const v = numOf(r.total); totals.purchases += v; bucket(monthOf(r.date)).purchases += v; if (String(r.paid) === 'لا') totals.unpaidPurchases += v; });
+  db.payments.forEach(r => { const v = numOf(r.amount); totals.payments += v; bucket(monthOf(r.date)).payments += v; });
+  db.salaries.forEach(r => {
+    const v = numOf(r.net);
+    if (String(r.status) === 'مستحق') totals.dueSalaries += v;
+    else { totals.salaries += v; bucket(monthOf(r.paidDate || (r.month + '-01'))).salaries += v; }
+  });
+  const lowStock = db.inventory.filter(r => numOf(r.minQty) > 0 && numOf(r.qty) <= numOf(r.minQty))
+    .map(r => ({ id: r.id, item: r.item, qty: numOf(r.qty), unit: r.unit, minQty: numOf(r.minQty) }));
+  const months = Object.keys(monthly).sort().reverse().slice(0, 6).map(m => {
+    const b = monthly[m];
+    b.net = b.sales - b.purchases - b.payments - b.salaries;
+    return b;
+  });
+  const cur = monthly[todayStr().slice(0, 7)] || { sales: 0, purchases: 0, payments: 0, salaries: 0 };
+  const recent = [];
+  db.sales.forEach(r => recent.push({ kind: 'مبيعات', date: r.date, label: r.note || 'مبيعات اليوم', amount: numOf(r.cash) + numOf(r.card) + numOf(r.other), dir: 'in' }));
+  db.purchases.forEach(r => recent.push({ kind: 'مشتريات', date: r.date, label: r.item, amount: numOf(r.total), dir: 'out' }));
+  db.payments.forEach(r => recent.push({ kind: 'مصروف', date: r.date, label: r.type + (r.payee ? ' — ' + r.payee : ''), amount: numOf(r.amount), dir: 'out' }));
+  db.salaries.forEach(r => { if (String(r.status) !== 'مستحق') recent.push({ kind: 'راتب', date: r.paidDate || (r.month + '-01'), label: r.employee, amount: numOf(r.net), dir: 'out' }); });
+  recent.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return {
+    settings: db.settings, today: todayStr(), totals,
+    balance: totals.sales - totals.purchases - totals.payments - totals.salaries,
+    month: { key: todayStr().slice(0, 7), sales: cur.sales, purchases: cur.purchases, payments: cur.payments, salaries: cur.salaries, net: cur.sales - cur.purchases - cur.payments - cur.salaries },
+    months, lowStock, recent: recent.slice(0, 12),
+    counts: { purchases: db.purchases.length, payments: db.payments.length, salaries: db.salaries.length, inventory: db.inventory.length, sales: db.sales.length }
+  };
+}
+
+async function localApi(action, p) {
+  p = p || {};
+  const db = loadDB();
+  switch (action) {
+    case 'bootstrap':
+      return { cafeName: db.settings.cafeName, currency: db.settings.currency,
+        users: db.users.map(u => ({ username: u.username, name: u.name, role: u.role, needsPin: !u.pinHash })) };
+    case 'login': {
+      const u = findUser(p.username);
+      if (!u) throw new Error('المستخدم غير موجود');
+      if (!u.pinHash) return { needsSetup: true, username: u.username, name: u.name };
+      const h = await hashPin(String(p.pin || ''), u.salt);
+      if (h !== u.pinHash) throw new Error('الرقم السري غلط');
+      u.token = newToken(); saveDB();
+      return { token: u.token, user: pubUser(u), settings: db.settings };
+    }
+    case 'setupPin': {
+      const u = findUser(p.username);
+      if (!u) throw new Error('المستخدم غير موجود');
+      if (u.pinHash) throw new Error('الرقم السري متسجل بالفعل');
+      if (!/^\d{4,6}$/.test(String(p.pin || ''))) throw new Error('الرقم السري ٤ إلى ٦ أرقام');
+      u.salt = newToken(); u.pinHash = await hashPin(String(p.pin), u.salt);
+      u.token = newToken(); saveDB();
+      return { token: u.token, user: pubUser(u), settings: db.settings };
+    }
+    case 'me': { const u = requireUser(p.token); return { user: pubUser(u), settings: db.settings }; }
+    case 'logout': { const u = db.users.find(x => x.token === p.token); if (u) { u.token = ''; saveDB(); } return { ok: true }; }
+    case 'dashboard': requireUser(p.token); return dashboardData();
+    case 'list': {
+      const u = requireUser(p.token);
+      if (!['purchases', 'payments', 'salaries', 'inventory', 'sales'].includes(p.table)) throw new Error('جدول غير معروف');
+      const rows = (db[p.table] || []).slice().sort((a, b) => String(b.date || b.updatedAt || b.createdAt || '').localeCompare(String(a.date || a.updatedAt || a.createdAt || '')));
+      return { rows, canWrite: canWrite(u, p.table) };
+    }
+    case 'addSale': {
+      const u = requireUser(p.token); if (!canWrite(u, 'sales')) throw new Error('مش مسموح لك تضيف مبيعات');
+      const r = p.row || {}; const cash = numOf(r.cash), card = numOf(r.card), other = numOf(r.other);
+      if (cash + card + other <= 0) throw new Error('اكتب مبلغ المبيعات');
+      const row = { id: newId(), date: r.date || todayStr(), cash, card, other, note: r.note || '', createdBy: u.name, createdAt: new Date().toISOString() };
+      db.sales.push(row); saveDB(); return { row };
+    }
+    case 'addPurchase': {
+      const u = requireUser(p.token); if (!canWrite(u, 'purchases')) throw new Error('مش مسموح لك تضيف مشتريات');
+      const r = p.row || {}; const qty = numOf(r.qty) || 1; const unitCost = numOf(r.unitCost);
+      const total = numOf(r.total) || qty * unitCost;
+      if (!r.item) throw new Error('اكتب اسم الصنف');
+      if (total <= 0) throw new Error('اكتب المبلغ');
+      const row = { id: newId(), date: r.date || todayStr(), supplier: r.supplier || '', category: r.category || '',
+        item: r.item, qty, unit: r.unit || 'قطعة', unitCost: unitCost || total / qty, total,
+        paid: r.paid === false ? 'لا' : 'نعم', method: r.method || 'كاش', note: r.note || '',
+        receiptId: r.receiptId || '', createdBy: u.name, createdAt: new Date().toISOString() };
+      db.purchases.push(row);
+      if (r.addToStock && r.item) {
+        const existing = db.inventory.find(x => String(x.item).trim() === String(r.item).trim());
+        if (existing) { existing.qty = numOf(existing.qty) + qty; existing.updatedAt = todayStr(); existing.updatedBy = u.name; }
+        else db.inventory.push({ id: newId(), item: r.item, unit: r.unit || 'قطعة', qty, minQty: numOf(r.minQty), unitCost: unitCost || total / qty, supplier: r.supplier || '', note: '', updatedAt: todayStr(), updatedBy: u.name });
+      }
+      saveDB(); return { row };
+    }
+    case 'addPayment': {
+      const u = requireUser(p.token); if (!canWrite(u, 'payments')) throw new Error('مش مسموح لك تضيف مصروفات');
+      const r = p.row || {}; const amount = numOf(r.amount);
+      if (!r.type) throw new Error('اختر نوع المصروف');
+      if (amount <= 0) throw new Error('اكتب المبلغ');
+      const row = { id: newId(), date: r.date || todayStr(), type: r.type, payee: r.payee || '', amount, method: r.method || 'كاش', note: r.note || '', receiptId: r.receiptId || '', createdBy: u.name, createdAt: new Date().toISOString() };
+      db.payments.push(row); saveDB(); return { row };
+    }
+    case 'addSalary': {
+      const u = requireUser(p.token); if (!canWrite(u, 'salaries')) throw new Error('مش مسموح لك تضيف رواتب');
+      const r = p.row || {}; const base = numOf(r.base), bonus = numOf(r.bonus), deduction = numOf(r.deduction);
+      const net = numOf(r.net) || base + bonus - deduction;
+      if (!r.employee) throw new Error('اكتب اسم الموظف');
+      if (net <= 0) throw new Error('اكتب مبلغ الراتب');
+      const row = { id: newId(), month: r.month || todayStr().slice(0, 7), employee: r.employee, base, bonus, deduction, net,
+        status: r.status === 'مستحق' ? 'مستحق' : 'مدفوع', paidDate: r.status === 'مستحق' ? '' : (r.paidDate || todayStr()), note: r.note || '', createdBy: u.name, createdAt: new Date().toISOString() };
+      db.salaries.push(row); saveDB(); return { row };
+    }
+    case 'addItem': {
+      const u = requireUser(p.token); if (!canWrite(u, 'inventory')) throw new Error('مش مسموح لك تعدل المخزون');
+      const r = p.row || {}; if (!r.item) throw new Error('اكتب اسم الصنف');
+      const row = { id: newId(), item: r.item, unit: r.unit || 'قطعة', qty: numOf(r.qty), minQty: numOf(r.minQty), unitCost: numOf(r.unitCost), supplier: r.supplier || '', note: r.note || '', updatedAt: todayStr(), updatedBy: u.name };
+      db.inventory.push(row); saveDB(); return { row };
+    }
+    case 'updateItem': {
+      const u = requireUser(p.token); if (!canWrite(u, 'inventory')) throw new Error('مش مسموح لك تعدل المخزون');
+      const row = db.inventory.find(x => String(x.id) === String(p.id)); if (!row) throw new Error('السجل غير موجود');
+      ['item', 'unit', 'supplier', 'note'].forEach(k => { if (p[k] !== undefined) row[k] = p[k]; });
+      ['qty', 'minQty', 'unitCost'].forEach(k => { if (p[k] !== undefined) row[k] = numOf(p[k]); });
+      row.updatedAt = todayStr(); row.updatedBy = u.name; saveDB(); return { row };
+    }
+    case 'updatePurchase': case 'updatePayment': case 'updateSalary': case 'updateSale': {
+      const table = { updatePurchase: 'purchases', updatePayment: 'payments', updateSalary: 'salaries', updateSale: 'sales' }[action];
+      const u = requireUser(p.token); if (!canWrite(u, table)) throw new Error('مش مسموح لك تعدل هنا');
+      const row = db[table].find(x => String(x.id) === String((p.row || {}).id)); if (!row) throw new Error('السجل غير موجود');
+      Object.keys(p.row || {}).forEach(k => { if (k !== 'id') row[k] = p.row[k]; });
+      ['qty', 'unitCost', 'total', 'amount', 'base', 'bonus', 'deduction', 'net', 'cash', 'card', 'other'].forEach(k => { if (row[k] !== undefined) row[k] = numOf(row[k]); });
+      if (table === 'salaries') row.net = numOf(row.base) + numOf(row.bonus) - numOf(row.deduction);
+      saveDB(); return { row };
+    }
+    case 'deleteRow': {
+      const u = requireUser(p.token);
+      if (!['purchases', 'payments', 'salaries', 'inventory', 'sales'].includes(p.table)) throw new Error('غير مسموح');
+      if (!canWrite(u, p.table)) throw new Error('مش مسموح لك تحذف هنا');
+      db[p.table] = db[p.table].filter(x => String(x.id) !== String(p.id));
+      if (p.table === 'purchases' || p.table === 'payments') delete db.receipts[p.id];
+      saveDB(); return { ok: true };
+    }
+    case 'uploadReceipt': {
+      requireUser(p.token);
+      if (!p.base64) throw new Error('مفيش صورة');
+      const id = newId();
+      db.receipts[id] = { mime: p.mime || 'image/jpeg', data: String(p.base64).replace(/^data:[^;]+;base64,/, '') };
+      saveDB(); return { id };
+    }
+    case 'getReceipt': {
+      requireUser(p.token);
+      const r = db.receipts[p.id];
+      if (!r) throw new Error('الإيصال مش موجود');
+      return { mime: r.mime, base64: r.data };
+    }
+    case 'getSettings': { requireUser(p.token); return { settings: db.settings, sheetUrl: '' }; }
+    case 'saveSettings': {
+      const u = requireUser(p.token); if (u.role !== 'owner') throw new Error('الإعدادات للمالك فقط');
+      Object.keys(p.settings || {}).forEach(k => { if (DEFAULT_SETTINGS.hasOwnProperty(k)) db.settings[k] = p.settings[k]; });
+      saveDB(); return { settings: db.settings };
+    }
+    case 'listUsers': {
+      const u = requireUser(p.token); if (u.role !== 'owner') throw new Error('للمالك فقط');
+      return { users: db.users.map(x => ({ username: x.username, name: x.name, role: x.role, active: true, needsPin: !x.pinHash })) };
+    }
+    case 'addUser': {
+      const u = requireUser(p.token); if (u.role !== 'owner') throw new Error('للمالك فقط');
+      const info = p.user || {}; const username = String(info.username || '').trim().toLowerCase();
+      if (!/^[a-z0-9_.-]{3,20}$/.test(username)) throw new Error('اسم المستخدم حروف إنجليزية وأرقام (٣ على الأقل)');
+      if (findUser(username)) throw new Error('اسم المستخدم مستخدم بالفعل');
+      db.users.push({ username, name: info.name || username, role: ['manager', 'cashier'].includes(info.role) ? info.role : 'cashier', pinHash: '', salt: '', token: '' });
+      saveDB(); return { ok: true };
+    }
+    case 'updateUser': {
+      const u = requireUser(p.token); if (u.role !== 'owner') throw new Error('للمالك فقط');
+      const target = findUser(p.user && p.user.username); if (!target) throw new Error('المستخدم غير موجود');
+      if (p.user.name) target.name = p.user.name;
+      if (['owner', 'manager', 'cashier'].includes(p.user.role)) target.role = p.user.role;
+      saveDB(); return { ok: true };
+    }
+    case 'changePin': {
+      const u = requireUser(p.token);
+      if (u.pinHash) {
+        const h = await hashPin(String(p.oldPin || ''), u.salt);
+        if (h !== u.pinHash) throw new Error('الرقم القديم غلط');
+      }
+      if (!/^\d{4,6}$/.test(String(p.newPin || ''))) throw new Error('الرقم الجديد ٤ إلى ٦ أرقام');
+      u.salt = newToken(); u.pinHash = await hashPin(String(p.newPin), u.salt); saveDB();
+      return { ok: true };
+    }
+    case 'resetPin': {
+      const u = requireUser(p.token); if (u.role !== 'owner') throw new Error('للمالك فقط');
+      const t = findUser(p.username); if (!t) throw new Error('المستخدم غير موجود');
+      t.pinHash = ''; t.salt = ''; t.token = ''; saveDB(); return { ok: true };
+    }
+    case 'exportBackup':
+      requireUser(p.token);
+      return { json: JSON.stringify(db) };
+    case 'importBackup': {
+      const u = requireUser(p.token); if (u.role !== 'owner') throw new Error('للمالك فقط');
+      let data;
+      try { data = JSON.parse(p.json); } catch (e) { throw new Error('الملف مش صالح'); }
+      if (!data || !data.users) throw new Error('الملف مش نسخة من النظام');
+      DB = data; saveDB(); return { ok: true };
+    }
+    default: throw new Error('طلب غير معروف: ' + action);
+  }
+}
+
+function call(action, payload) {
+  return new Promise((resolve, reject) => {
+    try { resolve(localApi(action, payload || {})); }
+    catch (e) { reject(e instanceof Error ? e : new Error(String(e))); }
+  });
+}
+
+
+function saveSession(token) {
+  S.token = token;
+  try { localStorage.setItem('overmood.session', JSON.stringify({ token: token })); } catch (e) {}
+}
+function clearSession() {
+  S.token = null;
+  try { localStorage.removeItem('overmood.session'); } catch (e) {}
+}
+
+/* ================= login ================= */
+let pin = '';
+let pinUser = null;
+let pinSetupStage = 0;
+let pinSetupFirst = '';
+
+function renderLogin() {
+  $('#login').classList.remove('hide');
+  $('#app').classList.add('hide');
+  const users = (S.boot && S.boot.users) || [];
+  $('#userPick').innerHTML = users.map(u =>
+    '<button class="userbtn" data-u="' + esc(u.username) + '">' +
+      '<div class="avatar">' + esc((u.name || '?').trim().charAt(0)) + '</div>' +
+      '<div class="grow"><div style="font-weight:700">' + esc(u.name) + '</div>' +
+      '<div class="tiny muted">' + (u.needsPin ? 'أول دخول — اختار رقم سري' : roleName(u.role)) + '</div></div>' +
+      '<div class="muted">‹</div></button>').join('');
+  $$('#userPick .userbtn').forEach(b => b.onclick = () => startPin(b.dataset.u));
+  $('#pinPanel').classList.add('hide');
+  $('#pinErr').textContent = '';
+}
+
+function roleName(r) { return r === 'owner' ? 'مالك' : r === 'manager' ? 'مدير' : 'كاشير'; }
+
+function startPin(username) {
+  pinUser = (S.boot.users || []).find(u => u.username === username);
+  pin = ''; pinSetupStage = 0; pinSetupFirst = '';
+  $('#userPick').classList.add('hide');
+  $('#pinPanel').classList.remove('hide');
+  $('#pinName').textContent = pinUser.name;
+  $('#pinHint').textContent = pinUser.needsPin ? 'أول مرة: اختار رقم سري من ٤ لـ ٦ أرقام' : 'اكتب الرقم السري';
+  $('#pinErr').textContent = '';
+  drawPin();
+}
+
+function drawPin() {
+  $('#pinDots').innerHTML = [0,1,2,3,4,5].map(i => '<div class="dot ' + (i < pin.length ? 'on' : '') + '"></div>').join('');
+  const keys = ['1','2','3','4','5','6','7','8','9','del','0','ok'];
+  $('#pinPad').innerHTML = keys.map(k => {
+    if (k === 'del') return '<button class="key" data-k="del">⌫</button>';
+    if (k === 'ok') return '<button class="key" data-k="ok" style="color:#e0a35c">دخول</button>';
+    return '<button class="key" data-k="' + k + '">' + k + '</button>';
+  }).join('');
+  $$('#pinPad .key').forEach(b => b.onclick = () => pressKey(b.dataset.k));
+}
+
+function pressKey(k) {
+  if (k === 'del') { pin = pin.slice(0, -1); drawPin(); return; }
+  if (k === 'ok') { submitPin(); return; }
+  if (pin.length >= 6) return;
+  pin += k; drawPin();
+  if (pin.length === 6) submitPin();
+}
+
+async function submitPin() {
+  if (pin.length < 4) { $('#pinErr').textContent = 'الرقم ٤ أرقام على الأقل'; return; }
+  $('#pinErr').textContent = '';
+  try {
+    if (pinUser.needsPin) {
+      if (pinSetupStage === 0) {
+        pinSetupFirst = pin; pinSetupStage = 1; pin = ''; drawPin();
+        $('#pinHint').textContent = 'أكد الرقم السري تاني';
+        return;
+      }
+      if (pin !== pinSetupFirst) {
+        pinSetupStage = 0; pinSetupFirst = ''; pin = ''; drawPin();
+        $('#pinHint').textContent = 'اختار رقم سري من ٤ لـ ٦ أرقام';
+        $('#pinErr').textContent = 'الرقمين مش زي بعض، جرب تاني';
+        return;
+      }
+      const r = await call('setupPin', { username: pinUser.username, pin: pin });
+      enterApp(r);
+    } else {
+      const r = await call('login', { username: pinUser.username, pin: pin });
+      if (r.needsSetup) {
+        pinUser.needsPin = true; pin = ''; pinSetupStage = 0; drawPin();
+        $('#pinHint').textContent = 'أول مرة: اختار رقم سري من ٤ لـ ٦ أرقام';
+        return;
+      }
+      enterApp(r);
+    }
+  } catch (e) {
+    pin = ''; drawPin();
+    $('#pinErr').textContent = e.message || 'حصل خطأ';
+  }
+}
+
+function enterApp(r) {
+  saveSession(r.token);
+  S.user = r.user;
+  if (r.settings) S.settings = r.settings;
+  $('#login').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#cafeName').textContent = (S.settings.cafeName || 'OVERMOOD').toUpperCase();
+  $('#whoami').textContent = S.user.name + ' · ' + roleName(S.user.role);
+  S.cache = {};
+  go('home');
+}
+
+/* ================= nav ================= */
+const VIEWS = [
+  { id: 'home', label: 'الرئيسية', ic: '🏠' },
+  { id: 'sales', label: 'المبيعات', ic: '🧾' },
+  { id: 'purchases', label: 'المشتريات', ic: '📦' },
+  { id: 'payments', label: 'المدفوعات', ic: '💸' },
+  { id: 'salaries', label: 'الرواتب', ic: '👥' },
+  { id: 'inventory', label: 'المخزون', ic: '🏷️' },
+  { id: 'settings', label: 'الإعدادات', ic: '⚙️' }
+];
+
+function renderTabs() {
+  $('#tabs').innerHTML = VIEWS.map(v =>
+    '<button data-v="' + v.id + '" class="' + (S.view === v.id ? 'on' : '') + '"><span class="ic">' + v.ic + '</span>' + v.label + '</button>').join('');
+  $$('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
+}
+
+function go(view) {
+  S.view = view;
+  renderTabs();
+  const fab = $('#fab');
+  fab.classList.toggle('hide', ['home', 'settings'].includes(view));
+  fab.onclick = () => openAdd(view);
+  $('#view').innerHTML = '<div class="empty">جاري التحميل…</div>';
+  window.scrollTo(0, 0);
+  const fn = { home: renderHome, sales: renderSales, purchases: renderPurchases, payments: renderPayments, salaries: renderSalaries, inventory: renderInventory, settings: renderSettings }[view];
+  fn().catch(e => { $('#view').innerHTML = '<div class="card"><div class="err">' + esc(e.message) + '</div></div>'; });
+}
+
+/* ================= home ================= */
+async function renderHome() {
+  const d = await call('dashboard');
+  S.cache.dash = d;
+  const m = d.month;
+  const alerts = [];
+  if (d.lowStock.length) alerts.push('<div class="item"><div class="ic">⚠️</div><div class="grow"><div class="nm">' + d.lowStock.length + ' صنف مخزونه قرب يخلص</div><div class="mt">' + esc(d.lowStock.slice(0,3).map(x => x.item).join('، ')) + '</div></div></div>');
+  if (d.totals.unpaidPurchases > 0) alerts.push('<div class="item"><div class="ic">🧾</div><div class="grow"><div class="nm">مشتريات غير مدفوعة</div><div class="mt">' + money(d.totals.unpaidPurchases) + '</div></div></div>');
+  if (d.totals.dueSalaries > 0) alerts.push('<div class="item"><div class="ic">👥</div><div class="grow"><div class="nm">رواتب مستحقة</div><div class="mt">' + money(d.totals.dueSalaries) + '</div></div></div>');
+
+  const recent = d.recent.length ? d.recent.map(r =>
+    '<div class="item"><div class="ic">' + (r.dir === 'in' ? '⬆️' : '⬇️') + '</div><div class="grow"><div class="nm">' + esc(r.label || r.kind) +
+    '</div><div class="mt">' + r.kind + ' · ' + d2(r.date) + '</div></div><div class="amt ' + (r.dir === 'in' ? 'in' : 'out') + '">' +
+    (r.dir === 'in' ? '+' : '−') + money(r.amount) + '</div></div>').join('') : '<div class="empty">مفيش حركات لسه</div>';
+
+  const months = d.months.length ? '<table class="tb"><tr><th>الشهر</th><th>مبيعات</th><th>مصروفات</th><th>الصافي</th></tr>' +
+    d.months.map(x => '<tr><td>' + x.month + '</td><td>' + money(x.sales) + '</td><td>' + money(x.purchases + x.payments + x.salaries) +
+    '</td><td style="color:' + (x.net >= 0 ? '#4fbf87' : '#e4675c') + '">' + money(x.net) + '</td></tr>').join('') + '</table>' : '<div class="empty">لسه مفيش بيانات</div>';
+
+  $('#view').innerHTML =
+    '<div class="card hero"><div class="between"><div><div class="tiny muted">رصيد الكاش (كل الفترة)</div>' +
+      '<div class="v ' + (d.balance >= 0 ? 'green' : 'red') + '">' + money(d.balance) + '</div></div>' +
+      '<div class="center"><div class="tiny muted">صافي الشهر</div><div class="v ' + (m.net >= 0 ? 'green' : 'red') + '">' + money(m.net) + '</div></div></div></div>' +
+    '<div class="grid2">' +
+      '<div class="stat"><div class="k">مبيعات الشهر</div><div class="v green">' + money(m.sales) + '</div></div>' +
+      '<div class="stat"><div class="k">مشتريات الشهر</div><div class="v amber">' + money(m.purchases) + '</div></div>' +
+      '<div class="stat"><div class="k">مدفوعات الشهر</div><div class="v">' + money(m.payments) + '</div></div>' +
+      '<div class="stat"><div class="k">رواتب الشهر</div><div class="v">' + money(m.salaries) + '</div></div>' +
+    '</div>' +
+    (alerts.length ? '<div class="card"><h3>تنبيهات</h3><div class="list">' + alerts.join('') + '</div></div>' : '') +
+    '<div class="card"><div class="between"><h3>آخر الحركات</h3><button class="btn sm ghost" data-go="purchases">الكل</button></div><div class="list">' + recent + '</div></div>' +
+    '<div class="card"><h3>آخر ٦ شهور</h3>' + months + '</div>' +
+    '<div class="tiny muted center" style="padding:6px 0 10px">اتحدّث ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + '</div>';
+  const g = $('#view [data-go]'); if (g) g.onclick = () => go('purchases');
+}
+
+/* ================= table views ================= */
+async function getRows(table, force) {
+  if (!force && S.cache[table]) return S.cache[table];
+  const r = await call('list', { table: table });
+  S.cache[table] = r;
+  return r;
+}
+
+function rowActions(table, id) {
+  return '<div class="row" style="gap:6px"><button class="btn sm ghost" data-edit="' + table + '|' + esc(id) + '">تعديل</button>' +
+    '<button class="btn sm danger" data-del="' + table + '|' + esc(id) + '">حذف</button></div>';
+}
+
+function bindRowActions() {
+  $$('#view [data-del]').forEach(b => b.onclick = async () => {
+    const [table, id] = b.dataset.del.split('|');
+    if (!confirm('متأكد إنك عايز تحذف السجل ده؟')) return;
+    try { await call('deleteRow', { table: table, id: id }); toast('اتحذف'); S.cache = {}; go(S.view); }
+    catch (e) { toast(e.message); }
+  });
+  $$('#view [data-edit]').forEach(b => b.onclick = () => {
+    const [table, id] = b.dataset.edit.split('|');
+    const rows = ((S.cache[table] || {}).rows) || [];
+    const row = rows.find(r => String(r.id) === String(id));
+    if (row) openEdit(table, row);
+  });
+}
+
+function loadThumbs() {
+  $$('#view img[data-rid]').forEach(img => {
+    call('getReceipt', { id: img.dataset.rid })
+      .then(r => { img.src = 'data:' + r.mime + ';base64,' + r.base64; })
+      .catch(() => { img.outerHTML = '<div class="ic">🧾</div>'; });
+  });
+}
+
+function sum(rows, key) { return rows.reduce((a, r) => a + num(r[key]), 0); }
+
+async function renderSales() {
+  const r = await getRows('sales', true);
+  const rows = r.rows;
+  const total = rows.reduce((a, x) => a + num(x.cash) + num(x.card) + num(x.other), 0);
+  const cash = sum(rows, 'cash'), card = sum(rows, 'card');
+  const list = rows.length ? rows.map(x =>
+    '<div class="item"><div class="ic">🧾</div><div class="grow"><div class="nm">' + money(num(x.cash) + num(x.card) + num(x.other)) +
+    '</div><div class="mt">' + d2(x.date) + ' · كاش ' + money(x.cash) + (num(x.card) ? ' · فيزا ' + money(x.card) : '') + (x.note ? ' · ' + esc(x.note) : '') +
+    '</div></div>' + rowActions('sales', x.id) + '</div>').join('') : '<div class="empty">مفيش مبيعات مسجلة</div>';
+  $('#view').innerHTML =
+    '<div class="card hero"><div class="tiny muted">إجمالي المبيعات</div><div class="v green" style="font-size:26px">' + money(total) + '</div>' +
+    '<div class="row tiny muted" style="margin-top:6px"><span>كاش ' + money(cash) + '</span><span>·</span><span>فيزا ' + money(card) + '</span></div></div>' +
+    '<div class="card"><div class="between"><h3>المبيعات اليومية</h3><button class="btn sm" data-add="sales">+ إضافة</button></div><div class="list">' + list + '</div></div>';
+  const a = $('#view [data-add]'); if (a) a.onclick = () => openAdd('sales');
+  bindRowActions();
+}
+
+async function renderPurchases() {
+  const r = await getRows('purchases', true);
+  const rows = r.rows;
+  const total = sum(rows, 'total');
+  const unpaid = rows.filter(x => String(x.paid) === 'لا').reduce((a, x) => a + num(x.total), 0);
+  const list = rows.length ? rows.map(x =>
+    '<div class="item">' + (x.receiptId ? '<img class="thumb" data-rid="' + esc(x.receiptId) + '" alt="">' : '<div class="ic">📦</div>') +
+    '<div class="grow"><div class="nm">' + esc(x.item) + ' <span class="tiny muted">× ' + esc(x.qty) + ' ' + esc(x.unit) + '</span></div>' +
+    '<div class="mt">' + d2(x.date) + ' · ' + esc(x.category || '') + (x.supplier ? ' · ' + esc(x.supplier) : '') +
+    ' ' + (String(x.paid) === 'لا' ? '<span class="badge warn">غير مدفوع</span>' : '') + '</div></div>' +
+    '<div style="text-align:left"><div class="amt out">' + money(x.total) + '</div>' + rowActions('purchases', x.id) + '</div></div>').join('') : '<div class="empty">مفيش مشتريات مسجلة</div>';
+  $('#view').innerHTML =
+    '<div class="grid2"><div class="stat"><div class="k">إجمالي المشتريات</div><div class="v amber">' + money(total) + '</div></div>' +
+    '<div class="stat"><div class="k">غير مدفوع</div><div class="v red">' + money(unpaid) + '</div></div></div>' +
+    '<div class="card" style="margin-top:12px"><div class="between"><h3>المشتريات</h3><button class="btn sm" data-add="purchases">+ إضافة</button></div><div class="list">' + list + '</div></div>';
+  const a = $('#view [data-add]'); if (a) a.onclick = () => openAdd('purchases');
+  bindRowActions(); loadThumbs();
+}
+
+async function renderPayments() {
+  const r = await getRows('payments', true);
+  const rows = r.rows;
+  const total = sum(rows, 'amount');
+  const byType = {};
+  rows.forEach(x => { byType[x.type] = (byType[x.type] || 0) + num(x.amount); });
+  const chips = Object.keys(byType).sort((a, b) => byType[b] - byType[a]).slice(0, 4)
+    .map(t => '<span class="chip">' + esc(t) + ' ' + money(byType[t]) + '</span>').join('');
+  const list = rows.length ? rows.map(x =>
+    '<div class="item">' + (x.receiptId ? '<img class="thumb" data-rid="' + esc(x.receiptId) + '" alt="">' : '<div class="ic">💸</div>') +
+    '<div class="grow"><div class="nm">' + esc(x.type) + (x.payee ? ' — ' + esc(x.payee) : '') + '</div>' +
+    '<div class="mt">' + d2(x.date) + ' · ' + esc(x.method || '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>' +
+    '<div style="text-align:left"><div class="amt out">' + money(x.amount) + '</div>' + rowActions('payments', x.id) + '</div></div>').join('') : '<div class="empty">مفيش مدفوعات مسجلة</div>';
+  $('#view').innerHTML =
+    '<div class="card hero"><div class="tiny muted">إجمالي المدفوعات</div><div class="v" style="font-size:26px">' + money(total) + '</div><div style="margin-top:8px">' + chips + '</div></div>' +
+    '<div class="card"><div class="between"><h3>المدفوعات</h3><button class="btn sm" data-add="payments">+ إضافة</button></div><div class="list">' + list + '</div></div>';
+  const a = $('#view [data-add]'); if (a) a.onclick = () => openAdd('payments');
+  bindRowActions(); loadThumbs();
+}
+
+async function renderSalaries() {
+  const r = await getRows('salaries', true);
+  const rows = r.rows;
+  const paid = rows.filter(x => x.status !== 'مستحق').reduce((a, x) => a + num(x.net), 0);
+  const due = rows.filter(x => x.status === 'مستحق').reduce((a, x) => a + num(x.net), 0);
+  const list = rows.length ? rows.map(x =>
+    '<div class="item"><div class="ic">👤</div><div class="grow"><div class="nm">' + esc(x.employee) +
+    ' <span class="badge ' + (x.status === 'مستحق' ? 'warn' : 'ok') + '">' + esc(x.status) + '</span></div>' +
+    '<div class="mt">شهر ' + esc(x.month) + (num(x.bonus) ? ' · بونص ' + money(x.bonus) : '') + (num(x.deduction) ? ' · خصم ' + money(x.deduction) : '') + '</div></div>' +
+    '<div style="text-align:left"><div class="amt out">' + money(x.net) + '</div>' + rowActions('salaries', x.id) + '</div></div>').join('') : '<div class="empty">مفيش رواتب مسجلة</div>';
+  $('#view').innerHTML =
+    '<div class="grid2"><div class="stat"><div class="k">رواتب مدفوعة</div><div class="v">' + money(paid) + '</div></div>' +
+    '<div class="stat"><div class="k">مستحقة</div><div class="v amber">' + money(due) + '</div></div></div>' +
+    '<div class="card" style="margin-top:12px"><div class="between"><h3>الرواتب</h3><button class="btn sm" data-add="salaries">+ إضافة</button></div><div class="list">' + list + '</div></div>';
+  const a = $('#view [data-add]'); if (a) a.onclick = () => openAdd('salaries');
+  bindRowActions();
+}
+
+async function renderInventory() {
+  const r = await getRows('inventory', true);
+  const rows = r.rows;
+  const low = rows.filter(x => num(x.minQty) > 0 && num(x.qty) <= num(x.minQty));
+  const value = rows.reduce((a, x) => a + num(x.qty) * num(x.unitCost), 0);
+  const list = rows.length ? rows.map(x => {
+    const isLow = num(x.minQty) > 0 && num(x.qty) <= num(x.minQty);
+    return '<div class="item"><div class="ic">' + (isLow ? '⚠️' : '🏷️') + '</div><div class="grow"><div class="nm">' + esc(x.item) +
+      ' <span class="badge ' + (isLow ? 'bad' : 'ok') + '">' + num(x.qty) + ' ' + esc(x.unit) + '</span></div>' +
+      '<div class="mt">' + (num(x.minQty) ? 'الحد الأدنى ' + num(x.minQty) : 'مفيش حد أدنى') + (num(x.unitCost) ? ' · ' + money(x.unitCost) + ' / ' + esc(x.unit) : '') + '</div></div>' +
+      '<div class="row" style="gap:6px"><button class="btn sm ghost" data-stock="' + esc(x.id) + '|1">+</button>' +
+      '<button class="btn sm ghost" data-stock="' + esc(x.id) + '|-1">−</button>' +
+      '<button class="btn sm ghost" data-edit="inventory|' + esc(x.id) + '">تعديل</button></div></div>';
+  }).join('') : '<div class="empty">مفيش أصناف في المخزون</div>';
+  $('#view').innerHTML =
+    '<div class="grid2"><div class="stat"><div class="k">قيمة المخزون</div><div class="v">' + money(value) + '</div></div>' +
+    '<div class="stat"><div class="k">أصناف قربت تخلص</div><div class="v ' + (low.length ? 'red' : 'green') + '">' + low.length + '</div></div></div>' +
+    '<div class="card" style="margin-top:12px"><div class="between"><h3>المخزون</h3><button class="btn sm" data-add="inventory">+ صنف</button></div><div class="list">' + list + '</div></div>';
+  const a = $('#view [data-add]'); if (a) a.onclick = () => openAdd('inventory');
+  bindRowActions();
+  $$('#view [data-stock]').forEach(b => b.onclick = async () => {
+    const [id, delta] = b.dataset.stock.split('|');
+    const row = rows.find(x => String(x.id) === String(id));
+    if (!row) return;
+    const qty = Math.max(0, num(row.qty) + Number(delta));
+    try { await call('updateItem', { id: id, qty: qty }); S.cache.inventory = null; go('inventory'); }
+    catch (e) { toast(e.message); }
+  });
+}
+
+/* ================= add / edit forms ================= */
+let pendingReceipt = null;
+
+function field(label, inner) { return '<div class="field"><label>' + label + '</label>' + inner + '</div>'; }
+function input(id, type, value, extra) { return '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value || '') + '" ' + (extra || '') + '>'; }
+
+function receiptPicker() {
+  return '<div class="field"><label>صورة الإيصال (اختياري)</label>' +
+    '<input type="file" accept="image/*" capture="environment" id="receiptFile">' +
+    '<div class="imgwrap" id="receiptPreview"></div></div>';
+}
+
+function bindReceipt() {
+  pendingReceipt = null;
+  const f = $('#receiptFile');
+  if (!f) return;
+  f.onchange = () => {
+    const file = f.files && f.files[0];
+    if (!file) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1200;
+      let w = img.width, h = img.height;
+      if (w > h && w > max) { h = h * max / w; w = max; }
+      else if (h >= w && h > max) { w = w * max / h; h = max; }
+      const c = document.createElement('canvas');
+      c.width = Math.round(w); c.height = Math.round(h);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', 0.72);
+      pendingReceipt = { base64: data, name: 'receipt-' + Date.now() + '.jpg', mime: 'image/jpeg' };
+      $('#receiptPreview').innerHTML = '<img class="thumb" src="' + data + '" alt=""> <span class="tiny muted">' + Math.round(data.length / 1024) + ' كيلوبايت</span>';
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+}
+
+function openAdd(view) {
+  const d = S.cache.dash || {};
+  const cats = ((S.settings.purchaseCats || '')).split(',').map(s => s.trim()).filter(Boolean);
+  const ptypes = ((S.settings.paymentTypes || '')).split(',').map(s => s.trim()).filter(Boolean);
+  const units = ((S.settings.inventoryUnits || '')).split(',').map(s => s.trim()).filter(Boolean);
+  let html = '', title = '', submit = null;
+
+  if (view === 'sales') {
+    title = 'مبيعات اليوم';
+    html = field('التاريخ', input('f_date', 'date', today())) +
+      field('كاش', input('f_cash', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      field('فيزا / انستاباي', input('f_card', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      field('أخرى', input('f_other', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      field('ملاحظة', input('f_note', 'text', '', 'placeholder="مثلاً: وردية الصبح"'));
+    submit = async () => call('addSale', { row: { date: $('#f_date').value, cash: $('#f_cash').value, card: $('#f_card').value, other: $('#f_other').value, note: $('#f_note').value } });
+  } else if (view === 'purchases') {
+    title = 'إضافة مشتريات';
+    html = field('التاريخ', input('f_date', 'date', today())) +
+      field('الصنف', input('f_item', 'text', '', 'placeholder="بن، لبن، أكواب…"')) +
+      field('التصنيف', '<select id="f_cat">' + cats.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') +
+      field('المورد', input('f_supplier', 'text', '', 'placeholder="اسم المورد"')) +
+      '<div class="row"><div class="grow">' + field('الكمية', input('f_qty', 'number', '1', 'inputmode="decimal"')) + '</div>' +
+      '<div class="grow">' + field('الوحدة', '<select id="f_unit">' + units.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') + '</div></div>' +
+      field('الإجمالي', input('f_total', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      field('حالة الدفع', '<select id="f_paid"><option value="1">مدفوع</option><option value="0">غير مدفوع (على الحساب)</option></select>') +
+      field('طريقة الدفع', '<select id="f_method"><option>كاش</option><option>فيزا</option><option>انستاباي</option><option>تحويل</option></select>') +
+      '<label class="tiny" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="f_stock" checked style="width:auto"> أضف الكمية للمخزون</label>' +
+      field('ملاحظة', input('f_note', 'text')) + receiptPicker();
+    submit = async () => {
+      const rec = pendingReceipt ? await call('uploadReceipt', pendingReceipt) : null;
+      return call('addPurchase', { row: {
+        date: $('#f_date').value, item: $('#f_item').value, category: $('#f_cat').value, supplier: $('#f_supplier').value,
+        qty: $('#f_qty').value, unit: $('#f_unit').value, total: $('#f_total').value, paid: $('#f_paid').value === '1',
+        method: $('#f_method').value, note: $('#f_note').value, addToStock: $('#f_stock').checked,
+        receiptId: rec ? rec.id : '' } });
+    };
+  } else if (view === 'payments') {
+    title = 'إضافة مدفوعات';
+    html = field('التاريخ', input('f_date', 'date', today())) +
+      field('النوع', '<select id="f_type">' + ptypes.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') +
+      field('المستلم / الجهة', input('f_payee', 'text', '', 'placeholder="مثلاً: صاحب المكان"')) +
+      field('المبلغ', input('f_amount', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      field('طريقة الدفع', '<select id="f_method"><option>كاش</option><option>فيزا</option><option>انستاباي</option><option>تحويل</option></select>') +
+      field('ملاحظة', input('f_note', 'text')) + receiptPicker();
+    submit = async () => {
+      const rec = pendingReceipt ? await call('uploadReceipt', pendingReceipt) : null;
+      return call('addPayment', { row: { date: $('#f_date').value, type: $('#f_type').value, payee: $('#f_payee').value,
+        amount: $('#f_amount').value, method: $('#f_method').value, note: $('#f_note').value, receiptId: rec ? rec.id : '' } });
+    };
+  } else if (view === 'salaries') {
+    title = 'إضافة راتب';
+    html = field('الموظف', input('f_emp', 'text', '', 'placeholder="اسم الموظف"')) +
+      field('الشهر', input('f_month', 'month', thisMonth())) +
+      field('الأساسي', input('f_base', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      '<div class="row"><div class="grow">' + field('بونص', input('f_bonus', 'number', '0')) + '</div>' +
+      '<div class="grow">' + field('خصم', input('f_ded', 'number', '0')) + '</div></div>' +
+      field('الحالة', '<select id="f_status"><option>مدفوع</option><option>مستحق</option></select>') +
+      field('ملاحظة', input('f_note', 'text'));
+    submit = async () => call('addSalary', { row: { employee: $('#f_emp').value, month: $('#f_month').value, base: $('#f_base').value,
+      bonus: $('#f_bonus').value, deduction: $('#f_ded').value, status: $('#f_status').value, note: $('#f_note').value } });
+  } else if (view === 'inventory') {
+    title = 'صنف جديد في المخزون';
+    html = field('اسم الصنف', input('f_item', 'text', '', 'placeholder="بن برازيلي، أكواب ١٢ أونص…"')) +
+      '<div class="row"><div class="grow">' + field('الكمية', input('f_qty', 'number', '0', 'inputmode="decimal"')) + '</div>' +
+      '<div class="grow">' + field('الوحدة', '<select id="f_unit">' + units.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>') + '</div></div>' +
+      field('الحد الأدنى (تنبيه)', input('f_min', 'number', '0')) +
+      field('سعر الوحدة', input('f_cost', 'number', '', 'inputmode="decimal" placeholder="0"')) +
+      field('المورد', input('f_supplier', 'text')) +
+      field('ملاحظة', input('f_note', 'text'));
+    submit = async () => call('addItem', { row: { item: $('#f_item').value, qty: $('#f_qty').value, unit: $('#f_unit').value,
+      minQty: $('#f_min').value, unitCost: $('#f_cost').value, supplier: $('#f_supplier').value, note: $('#f_note').value } });
+  }
+
+  modal(title, html + '<button class="btn" id="saveBtn">حفظ</button>', () => {
+    bindReceipt();
+    $('#saveBtn').onclick = async () => {
+      const btn = $('#saveBtn');
+      btn.disabled = true; btn.textContent = 'جاري الحفظ…';
+      try { await submit(); closeModal(); toast('تم الحفظ ✅'); S.cache = {}; go(S.view); }
+      catch (e) { btn.disabled = false; btn.textContent = 'حفظ'; toast(e.message, 3500); }
+    };
+  });
+}
+
+function openEdit(table, row) {
+  let html = '', submit = null;
+  if (table === 'sales') {
+    html = field('التاريخ', input('e_date', 'date', row.date)) + field('كاش', input('e_cash', 'number', row.cash)) +
+      field('فيزا', input('e_card', 'number', row.card)) + field('أخرى', input('e_other', 'number', row.other)) + field('ملاحظة', input('e_note', 'text', row.note));
+    submit = () => call('updateSale', { row: { id: row.id, date: $('#e_date').value, cash: $('#e_cash').value, card: $('#e_card').value, other: $('#e_other').value, note: $('#e_note').value } });
+  } else if (table === 'purchases') {
+    html = field('التاريخ', input('e_date', 'date', row.date)) + field('الصنف', input('e_item', 'text', row.item)) +
+      field('المورد', input('e_supplier', 'text', row.supplier)) + field('الإجمالي', input('e_total', 'number', row.total)) +
+      field('حالة الدفع', '<select id="e_paid"><option value="نعم"' + (String(row.paid) === 'لا' ? '' : ' selected') + '>مدفوع</option><option value="لا"' + (String(row.paid) === 'لا' ? ' selected' : '') + '>غير مدفوع</option></select>') +
+      field('ملاحظة', input('e_note', 'text', row.note));
+    submit = () => call('updatePurchase', { row: { id: row.id, date: $('#e_date').value, item: $('#e_item').value, supplier: $('#e_supplier').value, total: $('#e_total').value, paid: $('#e_paid').value, note: $('#e_note').value } });
+  } else if (table === 'payments') {
+    html = field('التاريخ', input('e_date', 'date', row.date)) + field('النوع', input('e_type', 'text', row.type)) +
+      field('المستلم', input('e_payee', 'text', row.payee)) + field('المبلغ', input('e_amount', 'number', row.amount)) + field('ملاحظة', input('e_note', 'text', row.note));
+    submit = () => call('updatePayment', { row: { id: row.id, date: $('#e_date').value, type: $('#e_type').value, payee: $('#e_payee').value, amount: $('#e_amount').value, note: $('#e_note').value } });
+  } else if (table === 'salaries') {
+    html = field('الموظف', input('e_emp', 'text', row.employee)) + field('الشهر', input('e_month', 'month', row.month)) +
+      field('الأساسي', input('e_base', 'number', row.base)) + field('بونص', input('e_bonus', 'number', row.bonus)) +
+      field('خصم', input('e_ded', 'number', row.deduction)) +
+      field('الحالة', '<select id="e_status"><option' + (row.status === 'مستحق' ? '' : ' selected') + '>مدفوع</option><option' + (row.status === 'مستحق' ? ' selected' : '') + '>مستحق</option></select>');
+    submit = () => call('updateSalary', { row: { id: row.id, employee: $('#e_emp').value, month: $('#e_month').value, base: $('#e_base').value, bonus: $('#e_bonus').value, deduction: $('#e_ded').value, status: $('#e_status').value } });
+  } else if (table === 'inventory') {
+    html = field('اسم الصنف', input('e_item', 'text', row.item)) + field('الكمية', input('e_qty', 'number', row.qty)) +
+      field('الوحدة', input('e_unit', 'text', row.unit)) + field('الحد الأدنى', input('e_min', 'number', row.minQty)) +
+      field('سعر الوحدة', input('e_cost', 'number', row.unitCost)) + field('المورد', input('e_supplier', 'text', row.supplier));
+    submit = () => call('updateItem', { id: row.id, item: $('#e_item').value, qty: $('#e_qty').value, unit: $('#e_unit').value, minQty: $('#e_min').value, unitCost: $('#e_cost').value, supplier: $('#e_supplier').value });
+  }
+  modal('تعديل', html + '<button class="btn" id="saveBtn">حفظ التعديل</button>', () => {
+    $('#saveBtn').onclick = async () => {
+      const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'جاري الحفظ…';
+      try { await submit(); closeModal(); toast('اتعدل ✅'); S.cache = {}; go(S.view); }
+      catch (e) { btn.disabled = false; btn.textContent = 'حفظ التعديل'; toast(e.message); }
+    };
+  });
+}
+
+/* ================= settings ================= */
+async function renderSettings() {
+  const s = S.settings;
+  let usersHtml = '';
+  if (S.user.role === 'owner') {
+    try {
+      const u = await call('listUsers');
+      usersHtml = '<div class="card"><h3>المستخدمين</h3><div class="list">' + u.users.map(x =>
+        '<div class="item"><div class="ic">' + esc(x.name.charAt(0)) + '</div><div class="grow"><div class="nm">' + esc(x.name) +
+        ' <span class="tiny muted">@' + esc(x.username) + '</span></div><div class="mt">' + roleName(x.role) +
+        (x.needsPin ? ' · لسه محدّدش رقم سري' : '') + (x.active ? '' : ' · موقوف') + '</div></div>' +
+        '<button class="btn sm ghost" data-reset="' + esc(x.username) + '">إعادة رقم سري</button></div>').join('') +
+        '</div><button class="btn ghost" style="margin-top:10px" id="addUserBtn">+ مستخدم جديد</button></div>';
+    } catch (e) { usersHtml = '<div class="card"><div class="err">' + esc(e.message) + '</div></div>'; }
+  }
+
+  $('#view').innerHTML =
+    '<div class="card"><h3>بيانات الكافيه</h3>' +
+      field('الاسم', input('s_name', 'text', s.cafeName)) +
+      field('العملة', input('s_cur', 'text', s.currency)) +
+      field('تصنيفات المشتريات (فاصلة بينهم)', input('s_cats', 'text', s.purchaseCats)) +
+      field('أنواع المدفوعات', input('s_ptypes', 'text', s.paymentTypes)) +
+      field('وحدات المخزون', input('s_units', 'text', s.inventoryUnits)) +
+      '<button class="btn" id="saveSettings">حفظ الإعدادات</button></div>' +
+    usersHtml +
+    '<div class="card"><h3>حسابي</h3><div class="row" style="margin-bottom:10px"><div class="grow">' +
+      '<div class="nm">' + esc(S.user.name) + '</div><div class="tiny muted">' + roleName(S.user.role) + '</div></div>' +
+      '<button class="btn sm ghost" id="changePinBtn">تغيير رقمي السري</button></div>' +
+      '<button class="btn ghost" id="logoutBtn2">تسجيل خروج</button></div>' +
+    '<div class="card"><h3>النسخ الاحتياطي</h3><div class="tiny muted" style="margin-bottom:10px">البيانات محفوظة على الجهاز اللي بتفتح منه النظام. نزّل نسخة احتياطية كل فترة، وتقدر ترجعها في أي وقت أو تنقلها لجهاز تاني.</div>' +
+      '<button class="btn ghost" id="backupBtn" style="margin-bottom:8px">تنزيل نسخة احتياطية</button>' +
+      '<button class="btn ghost" id="restoreBtn" style="margin-bottom:8px">استرجاع نسخة احتياطية</button>' +
+      '<input type="file" id="restoreFile" accept="application/json,.json" class="hide">' +
+      '<div class="tiny muted" style="margin-top:6px">صور الإيصالات محفوظة مع النسخة الاحتياطية.</div></div>' +
+    '<div class="tiny muted center" style="padding:4px 0 12px">Overmood Accounts · نسخة ١ · البيانات محفوظة على الجهاز</div>';
+
+  $('#saveSettings').onclick = async () => {
+    if (S.user.role !== 'owner') { toast('الإعدادات للمالك فقط'); return; }
+    try {
+      const r = await call('saveSettings', { settings: {
+        cafeName: $('#s_name').value, currency: $('#s_cur').value, purchaseCats: $('#s_cats').value,
+        paymentTypes: $('#s_ptypes').value, inventoryUnits: $('#s_units').value } });
+      S.settings = r.settings;
+      $('#cafeName').textContent = (S.settings.cafeName || 'OVERMOOD').toUpperCase();
+      toast('اتحفظت الإعدادات ✅');
+    } catch (e) { toast(e.message); }
+  };
+  $('#changePinBtn').onclick = openChangePin;
+  $('#logoutBtn2').onclick = doLogout;
+  $('#backupBtn').onclick = async () => {
+    try {
+      const r = await call('exportBackup');
+      const blob = new Blob([r.json], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'overmood-backup-' + today() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('نزلت النسخة ✅');
+    } catch (e) { toast(e.message); }
+  };
+  $('#restoreBtn').onclick = () => $('#restoreFile').click();
+  $('#restoreFile').onchange = () => {
+    const f = $('#restoreFile').files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = async () => {
+      if (!confirm('استرجاع النسخة هيستبدل كل البيانات الحالية. متأكد؟')) return;
+      try { await call('importBackup', { json: String(rd.result) }); toast('اترجعت ✅'); location.reload(); }
+      catch (e) { toast(e.message); }
+    };
+    rd.readAsText(f);
+  };
+  $$('#view [data-reset]').forEach(b => b.onclick = async () => {
+    if (!confirm('هيتمسح رقمه السري وهو يحدد واحد جديد أول دخول. متأكد؟')) return;
+    try { await call('resetPin', { username: b.dataset.reset }); toast('اتمسح، حدد رقم جديد عند الدخول'); renderSettings(); }
+    catch (e) { toast(e.message); }
+  });
+  const au = $('#addUserBtn');
+  if (au) au.onclick = () => {
+    modal('مستخدم جديد', field('الاسم', input('u_name', 'text')) + field('اسم الدخول (إنجليزي)', input('u_user', 'text')) +
+      field('الصلاحية', '<select id="u_role"><option value="cashier">كاشير</option><option value="manager">مدير</option></select>') +
+      '<button class="btn" id="saveUser">إضافة</button>', () => {
+        $('#saveUser').onclick = async () => {
+          try { await call('addUser', { user: { name: $('#u_name').value, username: $('#u_user').value, role: $('#u_role').value } });
+            closeModal(); toast('اتضاف ✅'); renderSettings(); }
+          catch (e) { toast(e.message); }
+        };
+      });
+  };
+}
+
+function openChangePin() {
+  modal('تغيير الرقم السري',
+    field('الرقم القديم (لو موجود)', '<input id="p_old" type="tel" inputmode="numeric" maxlength="6">') +
+    field('الرقم الجديد', '<input id="p_new" type="tel" inputmode="numeric" maxlength="6">') +
+    field('تأكيد الرقم الجديد', '<input id="p_new2" type="tel" inputmode="numeric" maxlength="6">') +
+    '<button class="btn" id="savePin">حفظ</button>', () => {
+      $('#savePin').onclick = async () => {
+        if ($('#p_new').value !== $('#p_new2').value) { toast('الرقمين مش زي بعض'); return; }
+        try { await call('changePin', { oldPin: $('#p_old').value, newPin: $('#p_new').value }); closeModal(); toast('اتغير ✅'); }
+        catch (e) { toast(e.message); }
+      };
+    });
+}
+
+async function doLogout() {
+  if (!confirm('تسجيل الخروج؟')) return;
+  try { await call('logout'); } catch (e) {}
+  clearSession();
+  S.user = null; S.cache = {};
+  $('#app').classList.add('hide');
+  const b = await call('bootstrap');
+  S.boot = b;
+  S.settings = { currency: b.currency || 'ج.م', cafeName: b.cafeName || 'Overmood' };
+  renderLogin();
+}
+
+/* ================= boot ================= */
+async function boot() {
+  $('#logoutBtn').onclick = doLogout;
+  $('#pinBack').onclick = () => { $('#pinPanel').classList.add('hide'); $('#userPick').classList.remove('hide'); pin = ''; };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('overmood.session') || 'null'); } catch (e) {}
+  const b = await call('bootstrap');
+  S.boot = b;
+  S.settings = { currency: b.currency || 'ج.م', cafeName: b.cafeName || 'Overmood' };
+  if (saved && saved.token) {
+    try {
+      const r = await call('me', { token: saved.token });
+      S.token = saved.token;
+      enterApp({ token: saved.token, user: r.user, settings: r.settings });
+      return;
+    } catch (e) { clearSession(); }
+  }
+  renderLogin();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  boot().catch(e => {
+    document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;color:#e4675c;font-family:sans-serif">' +
+      'مشكلة في التحميل: ' + esc(e.message) + '</div>';
+  });
+});
+</script>
+</body>
+</html>
