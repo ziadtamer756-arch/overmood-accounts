@@ -485,7 +485,9 @@ async function localApi(action, p) {
 
 function call(action, payload) {
   return new Promise((resolve, reject) => {
-    try { resolve(localApi(action, payload || {})); }
+    const p = Object.assign({}, payload || {});
+    if (!p.token && S.token) p.token = S.token;
+    try { resolve(localApi(action, p)); }
     catch (e) { reject(e instanceof Error ? e : new Error(String(e))); }
   });
 }
