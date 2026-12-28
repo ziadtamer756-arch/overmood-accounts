@@ -379,8 +379,14 @@ function mergeRecords(local, remote) {
 function mergeDB(local, remote) {
   if (!remote) return local;
   const out = Object.assign({}, local);
-  ['sales', 'purchases', 'payments', 'salaries', 'inventory', 'customers', 'bookings', 'users'].forEach(k => {
+  ['sales', 'purchases', 'payments', 'salaries', 'inventory', 'customers', 'bookings'].forEach(k => {
     out[k] = mergeRecords(local[k], remote[k]);
+  });
+  /* users: keep each device's own login token, sync everything else */
+  out.users = mergeRecords(local.users, remote.users).map(u => {
+    const mine = (local.users || []).find(x => x.username === u.username);
+    if (mine && mine.token) u.token = mine.token;
+    return u;
   });
   const ld = local.deleted || {}, rd = remote.deleted || {};
   const del = Object.assign({}, ld);
